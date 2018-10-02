@@ -6,7 +6,7 @@ from cpp2py.wrap_generator import *
 module = module_(full_name = "solver_core", doc = r"The TRIQS ctint solver", app_name = "triqs_ctint")
 
 # Imports
-module.add_imports(*['triqs.gf', 'triqs.operators', 'h5._h5py'])
+module.add_imports(*['triqs.gf', 'triqs.operators', '_h5py'])
 
 # Add here all includes
 module.add_include("triqs_ctint/solver_core.hpp")
@@ -16,6 +16,7 @@ module.add_preamble("""
 #include <cpp2py/converters/complex.hpp>
 #include <cpp2py/converters/optional.hpp>
 #include <cpp2py/converters/pair.hpp>
+#include <cpp2py/converters/std_array.hpp>
 #include <cpp2py/converters/string.hpp>
 #include <cpp2py/converters/variant.hpp>
 #include <cpp2py/converters/vector.hpp>
@@ -236,8 +237,8 @@ c.add_member(c_name = "D0_iw",
              read_only= True,
              doc = r"""Dynamic density-density interaction in Matsubara frequencies""")
 
-c.add_member(c_name = "Jperp_iw",
-             c_type = "std::optional<gf<imfreq, matrix_valued> >",
+c.add_member(c_name = "Jperp_tau",
+             c_type = "std::optional<gf<imtime, matrix_valued> >",
              read_only= True,
              doc = r"""Dynamic spin-spin interaction in Matsubara frequencies""")
 
