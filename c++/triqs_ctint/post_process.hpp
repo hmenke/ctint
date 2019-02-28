@@ -136,7 +136,7 @@ namespace triqs_ctint {
 
           // Add Disconnected part, FIXME used measured density?
           chi2_tau(bl1, bl2)(t_)(i_, j_, k_, l_) << chi2_tau_conn(bl1, bl2)[t_](i_, j_, k_, l_)
-                + density(G_iw[bl1])(j_, i_) * density(G_iw[bl2])(l_, k_)
+                //+ density(G_iw[bl1])(j_, i_) * density(G_iw[bl2])(l_, k_)
                 + kronecker(bl1, bl2) * G_tau[bl1](beta - t_)(l_, i_) * G_tau[bl2](t_)(j_, k_); // Sign-change from G_tau shift
         }
       }
