@@ -426,48 +426,48 @@ namespace triqs_ctint {
 
         } else if constexpr (Chan == Chan_t::PH) { // ===== Particle-hole channel
 
-          auto arr_GG = array<dcomplex, 5>(bl1_size, bl1_size, bl1_size, bl1_size, n_tau_M3_del);
-          for (auto [m, i, j, n] : product_range(bl1_size, bl1_size, bl1_size, bl1_size)) {
-            arr_GG(m, i, j, n, range()) = G0_d_ti_t_del[bl1](m, i, range()) * G0_d_t_ti_del[bl1](j, n, range());
+          auto arr_GG = array<dcomplex, 4>(bl1_size, bl1_size, bl1_size, n_tau_M3_del);
+          for (auto [m, i, n] : product_range(bl1_size, bl1_size, bl1_size)) {
+            arr_GG(m, i, n, range()) = G0_d_ti_t_del[bl1](m, i, range()) * G0_d_t_ti_del[bl1](i, n, range());
           }
 
-          for (auto [m, n, k, l] : product_range(bl1_size, bl1_size, bl2_size, bl2_size)) {
+          for (auto [m, n, k] : product_range(bl1_size, bl1_size, bl2_size)) {
 
             // We have to make a copy so that M3 is contiguous in memory
-            auto M3_mnkl = matrix<dcomplex>{slice_target_to_scalar(M3_conn(bl1, bl2), m, n, k, l).data()};
-            for (auto [i, j] : product_range(bl1_size, bl1_size)) {
+            auto M3_mnkk = matrix<dcomplex>{slice_target_to_scalar(M3_conn(bl1, bl2), m, n, k, k).data()};
+            for (int i : range(bl1_size)) {
               auto G1_mi = vector_view<dcomplex>(G0_d_ti_t[bl1](m, i, range()));
-              auto G2_jn = vector_view<dcomplex>(G0_d_t_ti[bl1](j, n, range()));
-              chi2c(i, j, k, l) += dot(G1_mi, M3_mnkl * G2_jn);
+              auto G2_in = vector_view<dcomplex>(G0_d_t_ti[bl1](i, n, range()));
+              chi2c(i, i, k, k) += dot(G1_mi, M3_mnkk * G2_in);
             }
 
             // We treat the delta-contribution seperately
-            auto M3_del_mnkl = vector<dcomplex>(slice_target_to_scalar(M3_delta(bl1, bl2), m, n, k, l).data());
-            for (auto [i, j] : product_range(bl1_size, bl1_size)) {
-              chi2c(i, j, k, l) += dot(M3_del_mnkl, vector_view<dcomplex>(arr_GG(m, i, j, n, range())));
+            auto M3_del_mnkk = vector<dcomplex>(slice_target_to_scalar(M3_delta(bl1, bl2), m, n, k, k).data());
+            for (int i : range(bl1_size)) {
+              chi2c(i, i, k, k) += dot(M3_del_mnkk, vector_view<dcomplex>(arr_GG(m, i, n, range())));
             }
           }
         } else if constexpr (Chan == Chan_t::XPH) { // ===== Particle-hole-cross channel
 
-          auto arr_GG = array<dcomplex, 5>(bl1_size, bl1_size, bl2_size, bl2_size, n_tau_M3_del);
-          for (auto [m, i, l, n] : product_range(bl1_size, bl1_size, bl2_size, bl2_size)) {
-            arr_GG(m, i, l, n, range()) = G0_d_ti_t_del[bl1](m, i, range()) * G0_d_t_ti_del[bl2](l, n, range());
+          auto arr_GG = array<dcomplex, 4>(bl1_size, bl1_size, bl2_size, n_tau_M3_del);
+          for (auto [m, i, n] : product_range(bl1_size, bl1_size, bl2_size)) {
+            arr_GG(m, i, n, range()) = G0_d_ti_t_del[bl1](m, i, range()) * G0_d_t_ti_del[bl2](i, n, range());
           }
 
-          for (auto [m, j, k, n] : product_range(bl1_size, bl1_size, bl2_size, bl2_size)) {
+          for (auto [m, j, n] : product_range(bl1_size, bl1_size, bl2_size)) {
 
             // We have to make a copy so that M3 is contiguous in memory
-            auto M3_mjkn = matrix<dcomplex>{slice_target_to_scalar(M3_conn(bl1, bl2), m, j, k, n).data()};
-            for (auto [i, l] : product_range(bl1_size, bl2_size)) {
+            auto M3_mjjn = matrix<dcomplex>{slice_target_to_scalar(M3_conn(bl1, bl2), m, j, j, n).data()};
+            for (int i : range(bl1_size)) {
               auto G1_mi = vector_view<dcomplex>(G0_d_ti_t[bl1](m, i, range()));
-              auto G2_ln = vector_view<dcomplex>(G0_d_t_ti[bl2](l, n, range()));
-              chi2c(i, j, k, l) += dot(G1_mi, M3_mjkn * G2_ln);
+              auto G2_in = vector_view<dcomplex>(G0_d_t_ti[bl2](i, n, range()));
+              chi2c(i, j, j, i) += dot(G1_mi, M3_mjjn * G2_in);
             }
 
             // We treat the delta-contribution seperately
-            auto M3_del_mjkn = vector<dcomplex>(slice_target_to_scalar(M3_delta(bl1, bl2), m, j, k, n).data());
-            for (auto [i, l] : product_range(bl1_size, bl2_size)) {
-              chi2c(i, j, k, l) += dot(M3_del_mjkn, vector_view<dcomplex>(arr_GG(m, i, l, n, range())));
+            auto M3_del_mjjn = vector<dcomplex>(slice_target_to_scalar(M3_delta(bl1, bl2), m, j, j, n).data());
+            for (int i : range(bl1_size)) {
+              chi2c(i, j, j, i) += dot(M3_del_mjjn, vector_view<dcomplex>(arr_GG(m, i, n, range())));
             }
           }
         }
