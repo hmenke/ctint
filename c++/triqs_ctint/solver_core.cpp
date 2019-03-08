@@ -209,22 +209,22 @@ namespace triqs_ctint {
 
     // Calculate M3_iw from M3_tau
     if (M3pp_tau) {
-      {
-        auto iw_mesh       = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3};
-        auto iW_mesh       = gf_mesh<imfreq>{p.beta, Boson, p.n_iW_M3};
-        auto iw_mesh_large = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3 + p.n_iW_M3};
-        auto M3pp_ferm_iw  = make_gf_from_fourier<0, 1>(M3pp_tau.value(), iw_mesh, iw_mesh_large);
-        auto M3pp_del_iW   = make_gf_from_fourier(M3pp_delta.value(), iW_mesh, make_zero_tail(M3pp_delta.value()));
-        M3pp_iw            = make_block2_gf(gf_mesh{iw_mesh, iW_mesh}, p.gf_struct);
+      //{
+        //auto iw_mesh       = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3};
+        //auto iW_mesh       = gf_mesh<imfreq>{p.beta, Boson, p.n_iW_M3};
+        //auto iw_mesh_large = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3 + p.n_iW_M3};
+        //auto M3pp_ferm_iw  = make_gf_from_fourier<0, 1>(M3pp_tau.value(), iw_mesh, iw_mesh_large);
+        //auto M3pp_del_iW   = make_gf_from_fourier(M3pp_delta.value(), iW_mesh, make_zero_tail(M3pp_delta.value()));
+        //M3pp_iw            = make_block2_gf(gf_mesh{iw_mesh, iW_mesh}, p.gf_struct);
 
-        // Shift from fermionic to mixed particle-particle frequency notation
-        M3pp_iw.value()(bl1_, bl2_)(iw_, iW_)(i_, j_, k_, l_)
-           << M3pp_ferm_iw(bl1_, bl2_)(iw_, iW_ - iw_)(i_, j_, k_, l_) + M3pp_del_iW(bl1_, bl2_)(iW_)(i_, j_, k_, l_);
+        //// Shift from fermionic to mixed particle-particle frequency notation
+        //M3pp_iw.value()(bl1_, bl2_)(iw_, iW_)(i_, j_, k_, l_)
+           //<< M3pp_ferm_iw(bl1_, bl2_)(iw_, iW_ - iw_)(i_, j_, k_, l_) + M3pp_del_iW(bl1_, bl2_)(iW_)(i_, j_, k_, l_);
 
-        //// CAUTION! The both times should be fourier transformed with e^{-iwt}
-        //// We correct this with an overall minus sign for both frequencies
-        //M3pp_iw.value()(bl1_, bl2_)(iw_, iW_)(i_, j_, k_, l_) << M3pp_ferm_iw(bl1_, bl2_)(-iw_, -(iW_ - iw_))(i_, j_, k_, l_) + M3pp_del_iW(bl1_, bl2_)(-iW_)(i_, j_, k_, l_);
-      }
+        ////// CAUTION! The both times should be fourier transformed with e^{-iwt}
+        ////// We correct this with an overall minus sign for both frequencies
+        ////M3pp_iw.value()(bl1_, bl2_)(iw_, iW_)(i_, j_, k_, l_) << M3pp_ferm_iw(bl1_, bl2_)(-iw_, -(iW_ - iw_))(i_, j_, k_, l_) + M3pp_del_iW(bl1_, bl2_)(-iW_)(i_, j_, k_, l_);
+      //}
 
       if (M_iw) {
         chi2pp_conn_tau_from_M3 = chi2_conn_from_M3<Chan_t::PP>(M3pp_tau.value(), M3pp_delta.value(), M_iw.value(), G0_shift_iw, M_tau.value(),
@@ -235,20 +235,20 @@ namespace triqs_ctint {
       }
     }
     if (M3ph_tau) {
-      {
-        auto iw_mesh       = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3};
-        auto iW_mesh       = gf_mesh<imfreq>{p.beta, Boson, p.n_iW_M3};
-        auto iw_mesh_large = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3 + p.n_iW_M3};
-        auto M3ph_ferm_iw  = make_gf_from_fourier<0, 1>(M3ph_tau.value(), iw_mesh, iw_mesh_large);
-        auto M3ph_del_iW   = make_gf_from_fourier(M3ph_delta.value(), iW_mesh, make_zero_tail(M3ph_delta.value()));
-        M3ph_iw            = make_block2_gf(gf_mesh{iw_mesh, iW_mesh}, p.gf_struct);
+      //{
+        //auto iw_mesh       = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3};
+        //auto iW_mesh       = gf_mesh<imfreq>{p.beta, Boson, p.n_iW_M3};
+        //auto iw_mesh_large = gf_mesh<imfreq>{p.beta, Fermion, p.n_iw_M3 + p.n_iW_M3};
+        //auto M3ph_ferm_iw  = make_gf_from_fourier<0, 1>(M3ph_tau.value(), iw_mesh, iw_mesh_large);
+        //auto M3ph_del_iW   = make_gf_from_fourier(M3ph_delta.value(), iW_mesh, make_zero_tail(M3ph_delta.value()));
+        //M3ph_iw            = make_block2_gf(gf_mesh{iw_mesh, iW_mesh}, p.gf_struct);
 
-        // Shift from fermionic to mixed particle-hole frequency notation
-        // CAUTION! The first time should be fourier transformed with e^{-iwt}
-        // We correct this with an overall minus sign for the first frequency
-        M3ph_iw.value()(bl1_, bl2_)(iw_, iW_)(i_, j_, k_, l_)
-           << M3ph_ferm_iw(bl1_, bl2_)(-iw_, iW_ + iw_)(i_, j_, k_, l_) + M3ph_del_iW(bl1_, bl2_)(iW_)(i_, j_, k_, l_);
-      }
+        //// Shift from fermionic to mixed particle-hole frequency notation
+        //// CAUTION! The first time should be fourier transformed with e^{-iwt}
+        //// We correct this with an overall minus sign for the first frequency
+        //M3ph_iw.value()(bl1_, bl2_)(iw_, iW_)(i_, j_, k_, l_)
+           //<< M3ph_ferm_iw(bl1_, bl2_)(-iw_, iW_ + iw_)(i_, j_, k_, l_) + M3ph_del_iW(bl1_, bl2_)(iW_)(i_, j_, k_, l_);
+      //}
 
       if (M_iw) {
         chi2ph_conn_tau_from_M3 = chi2_conn_from_M3<Chan_t::PH>(M3ph_tau.value(), M3ph_delta.value(), M_iw.value(), G0_shift_iw, M_tau.value(),
@@ -264,13 +264,13 @@ namespace triqs_ctint {
     if (G2c_iw and M_iw) F_iw = F_from_G2c(G2c_iw.value(), G_iw);
     if (G2c_iw and M_iw) G2_iw = G2_from_G2c(G2c_iw.value(), G_iw);
 
-    // Calculate chi3_iw from M3_iw and M_iw
-    if (M3pp_iw and M_iw) chi3pp_iw = chi3_from_M3<Chan_t::PP>(M3pp_iw.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
-    if (M3ph_iw and M_iw) chi3ph_iw = chi3_from_M3<Chan_t::PH>(M3ph_iw.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
-    if (M3pp_iw_nfft and M_iw)
-      chi3pp_iw_nfft = chi3_from_M3<Chan_t::PP>(M3pp_iw_nfft.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
-    if (M3ph_iw_nfft and M_iw)
-      chi3ph_iw_nfft = chi3_from_M3<Chan_t::PH>(M3ph_iw_nfft.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
+    //// Calculate chi3_iw from M3_iw and M_iw
+    //if (M3pp_iw and M_iw) chi3pp_iw = chi3_from_M3<Chan_t::PP>(M3pp_iw.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
+    //if (M3ph_iw and M_iw) chi3ph_iw = chi3_from_M3<Chan_t::PH>(M3ph_iw.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
+    //if (M3pp_iw_nfft and M_iw)
+      //chi3pp_iw_nfft = chi3_from_M3<Chan_t::PP>(M3pp_iw_nfft.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
+    //if (M3ph_iw_nfft and M_iw)
+      //chi3ph_iw_nfft = chi3_from_M3<Chan_t::PH>(M3ph_iw_nfft.value(), M_iw.value(), G0_shift_iw, density.value(), M_hartree.value());
 
     // Calculate chi2_iw from chi2_tau
     auto iw_mesh = gf_mesh<imfreq>{p.beta, Boson, p.n_iw_chi2};
