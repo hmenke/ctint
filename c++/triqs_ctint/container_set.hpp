@@ -136,20 +136,20 @@ namespace triqs_ctint {
       h5_write(grp, "M_hartree", c.M_hartree);
       h5_write(grp, "M_iw_nfft", c.M_iw_nfft);
       h5_write(grp, "M4_iw", c.M4_iw);
-      h5_write(grp, "M3pp_tau", c.M3pp_tau);
-      h5_write(grp, "M3ph_tau", c.M3ph_tau);
-      h5_write(grp, "M3pp_delta", c.M3pp_delta);
-      h5_write(grp, "M3ph_delta", c.M3ph_delta);
-      h5_write(grp, "M3pp_iw_nfft", c.M3pp_iw_nfft);
-      h5_write(grp, "M3ph_iw_nfft", c.M3ph_iw_nfft);
+      //h5_write(grp, "M3pp_tau", c.M3pp_tau);
+      //h5_write(grp, "M3ph_tau", c.M3ph_tau);
+      //h5_write(grp, "M3pp_delta", c.M3pp_delta);
+      //h5_write(grp, "M3ph_delta", c.M3ph_delta);
+      //h5_write(grp, "M3pp_iw_nfft", c.M3pp_iw_nfft);
+      //h5_write(grp, "M3ph_iw_nfft", c.M3ph_iw_nfft);
       h5_write(grp, "chi2pp_tau", c.chi2pp_tau);
       h5_write(grp, "chi2ph_tau", c.chi2ph_tau);
       h5_write(grp, "chiAB_tau", c.chiAB_tau);
       h5_write(grp, "M_iw", c.M_iw);
       h5_write(grp, "G_iw", c.G_iw);
       h5_write(grp, "Sigma_iw", c.Sigma_iw);
-      h5_write(grp, "M3pp_iw", c.M3pp_iw);
-      h5_write(grp, "M3ph_iw", c.M3ph_iw);
+      //h5_write(grp, "M3pp_iw", c.M3pp_iw);
+      //h5_write(grp, "M3ph_iw", c.M3ph_iw);
       h5_write(grp, "F_iw", c.F_iw);
       h5_write(grp, "G2_iw", c.G2_iw);
       h5_write(grp, "G2c_iw", c.G2c_iw);
@@ -162,10 +162,10 @@ namespace triqs_ctint {
       h5_write(grp, "chi2pp_iw_from_M3", c.chi2pp_iw_from_M3);
       h5_write(grp, "chi2ph_iw_from_M3", c.chi2ph_iw_from_M3);
       h5_write(grp, "chiAB_iw", c.chiAB_iw);
-      h5_write(grp, "chi3pp_iw", c.chi3pp_iw);
-      h5_write(grp, "chi3ph_iw", c.chi3ph_iw);
-      h5_write(grp, "chi3pp_iw_nfft", c.chi3pp_iw_nfft);
-      h5_write(grp, "chi3ph_iw_nfft", c.chi3ph_iw_nfft);
+      //h5_write(grp, "chi3pp_iw", c.chi3pp_iw);
+      //h5_write(grp, "chi3ph_iw", c.chi3ph_iw);
+      //h5_write(grp, "chi3pp_iw_nfft", c.chi3pp_iw_nfft);
+      //h5_write(grp, "chi3ph_iw_nfft", c.chi3ph_iw_nfft);
     }
 
     /// Function that reads all containers from hdf5 file
@@ -179,20 +179,20 @@ namespace triqs_ctint {
       h5_read(grp, "M_hartree", c.M_hartree);
       h5_read(grp, "M_iw_nfft", c.M_iw_nfft);
       h5_read(grp, "M4_iw", c.M4_iw);
-      h5_read(grp, "M3pp_tau", c.M3pp_tau);
-      h5_read(grp, "M3ph_tau", c.M3ph_tau);
-      h5_read(grp, "M3pp_delta", c.M3pp_delta);
-      h5_read(grp, "M3ph_delta", c.M3ph_delta);
-      h5_read(grp, "M3pp_iw_nfft", c.M3pp_iw_nfft);
-      h5_read(grp, "M3ph_iw_nfft", c.M3ph_iw_nfft);
+      //h5_read(grp, "M3pp_tau", c.M3pp_tau);
+      //h5_read(grp, "M3ph_tau", c.M3ph_tau);
+      //h5_read(grp, "M3pp_delta", c.M3pp_delta);
+      //h5_read(grp, "M3ph_delta", c.M3ph_delta);
+      //h5_read(grp, "M3pp_iw_nfft", c.M3pp_iw_nfft);
+      //h5_read(grp, "M3ph_iw_nfft", c.M3ph_iw_nfft);
       h5_read(grp, "chi2pp_tau", c.chi2pp_tau);
       h5_read(grp, "chi2ph_tau", c.chi2ph_tau);
       h5_read(grp, "chiAB_tau", c.chiAB_tau);
       h5_read(grp, "M_iw", c.M_iw);
       h5_read(grp, "G_iw", c.G_iw);
       h5_read(grp, "Sigma_iw", c.Sigma_iw);
-      h5_read(grp, "M3pp_iw", c.M3pp_iw);
-      h5_read(grp, "M3ph_iw", c.M3ph_iw);
+      //h5_read(grp, "M3pp_iw", c.M3pp_iw);
+      //h5_read(grp, "M3ph_iw", c.M3ph_iw);
       h5_read(grp, "F_iw", c.F_iw);
       h5_read(grp, "G2_iw", c.G2_iw);
       h5_read(grp, "G2c_iw", c.G2c_iw);
@@ -212,10 +212,10 @@ namespace triqs_ctint {
       if(!c.chi2pp_iw_from_M3) h5_read(grp, "chi2pp_new_iw", c.chi2pp_iw_from_M3);
       if(!c.chi2ph_iw_from_M3) h5_read(grp, "chi2ph_new_iw", c.chi2ph_iw_from_M3);
       h5_read(grp, "chiAB_iw", c.chiAB_iw);
-      h5_read(grp, "chi3pp_iw", c.chi3pp_iw);
-      h5_read(grp, "chi3ph_iw", c.chi3ph_iw);
-      h5_read(grp, "chi3pp_iw_nfft", c.chi3pp_iw_nfft);
-      h5_read(grp, "chi3ph_iw_nfft", c.chi3ph_iw_nfft);
+      //h5_read(grp, "chi3pp_iw", c.chi3pp_iw);
+      //h5_read(grp, "chi3ph_iw", c.chi3ph_iw);
+      //h5_read(grp, "chi3pp_iw_nfft", c.chi3pp_iw_nfft);
+      //h5_read(grp, "chi3ph_iw_nfft", c.chi3ph_iw_nfft);
     }
   };
 
