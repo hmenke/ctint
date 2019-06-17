@@ -28,6 +28,8 @@
 #include <triqs/operators/util/extractors.hpp>
 #include <triqs/utility/itertools.hpp>
 
+#include <triqs/mpi/base.hpp>
+
 #include <iostream>
 #include <string>
 #include <utility>
