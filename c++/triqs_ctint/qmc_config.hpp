@@ -5,6 +5,7 @@
 #include "./dets.hpp"
 #include <triqs/det_manip.hpp>
 #include <triqs/mc_tools.hpp>
+#include <triqs/utility/itertools.hpp>
 
 namespace triqs_ctint {
 
@@ -21,6 +22,27 @@ namespace triqs_ctint {
 
     /// Current perturbation order
     int perturbation_order() const { return vertex_lst.size(); }
+
+    /// DEBUG
+    void print() {
+      PRINT("CONFIG");
+      std::cerr << " --- Vertices ---\n";
+      for (auto const &v : vertex_lst)
+	std::cerr << v;
+      std::cerr << " --- Determinants ---\n"; 
+      for( auto [i, d] : enumerate(dets) )
+      {
+        std::cerr << "    --- Det " << i << " ---\n"; 
+	std::cerr << "     Size: " << d.size() << "\n";
+	std::cerr << "     c_lst:";
+	for(int i : range(d.size())) std::cerr << d.get_x(i);
+	std::cerr << "\n";
+	std::cerr << "     cdag_lst:";
+	for(int i : range(d.size())) std::cerr << d.get_y(i);
+	std::cerr << "\n";
+      }
+      std::cerr << " ================= \n";
+    }
   };
 
 } // namespace triqs_ctint

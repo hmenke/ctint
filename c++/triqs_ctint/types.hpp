@@ -292,6 +292,7 @@ namespace triqs::operators {
 #define STR(x) #x
 #define STRINGIZE(x) STR(x)
 
+#define DEBUG_CTINT
 #ifdef DEBUG_CTINT
 #define TRIQS_EXCEPTION_SHOW_CPP_TRACE
 #define __FILENAME__ (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__)

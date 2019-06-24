@@ -38,6 +38,7 @@ namespace triqs_ctint {
           tau_t t                   = tau_t::get_random(rng);
           int s                     = is_densdens_interact ? rng(n_s) : 0;
           double prop_proba         = 1.0 / (beta * indices.size() * n_s);
+          std::cerr << " -- Generating static vertex -- \n";
           return vertex_t{indices[n], t, t, t, t, amplitudes[n] / n_s, prop_proba, n, s};
         };
 
@@ -89,6 +90,7 @@ namespace triqs_ctint {
           auto [sig, dtau]  = cyclic_difference(t, tp);
           int s             = rng(n_s);
           double prop_proba = 1.0 / (beta * beta * indices.size() * n_s);
+          std::cerr << " -- Generating dynamic density-density vertex -- \n";
           return vertex_t{indices[n], t, t, tp, tp, -D0_tau_lst[n](dtau) / n_s, prop_proba, true, s};
         };
 
@@ -137,6 +139,7 @@ namespace triqs_ctint {
           tau_t tp          = tau_t::get_random(rng);
           auto [sig, dtau]  = cyclic_difference(t, tp);
           double prop_proba = 1.0 / (beta * beta * indices.size());
+          std::cerr << " -- Generating dynamic JPerp vertex -- \n";
           return vertex_t{indices[n], t, t, tp, tp, Jperp_tau_lst[n](dtau) / 2.0, prop_proba}; // We add two identical terms above -> Divide by 2
         };
 

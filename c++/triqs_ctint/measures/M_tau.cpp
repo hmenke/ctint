@@ -16,6 +16,7 @@ namespace triqs_ctint::measures {
   void M_tau::accumulate(mc_weight_t sign) {
     // Accumulate sign
     Z += sign;
+    std::cerr << " Z " << Z << "\n";
 
     // Loop over blocks
     // for (auto const & [D,M] : triqs::std::zip(config.dets, results->M_tau)) 	// C++17
@@ -41,9 +42,12 @@ namespace triqs_ctint::measures {
 
   void M_tau::collect_results(mpi::communicator const &comm) {
     // Collect results and normalize
+    std::cerr << " Z " << Z << "\n";
     Z           = mpi::all_reduce(Z, comm);
+    std::cerr << " Z " << Z << "\n";
     M_tau_      = mpi::all_reduce(M_tau_, comm);
     double dtau = M_tau_[0].mesh().delta();
+    std::cerr << " dt " << dtau << "\n";
     M_tau_      = M_tau_ / (-Z * dtau * params.beta);
     for (auto &m : M_hartree_) {
       m = mpi::all_reduce(m, comm);

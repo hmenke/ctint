@@ -32,6 +32,14 @@ namespace triqs_ctint {
 
     /// Lexicographical sorting of arg_t. This determines the order of row and columns inside the dets.
     bool operator<(arg_t const &x) const { return std::tie(tau, u, s) < std::tie(x.tau, x.u, x.s); }
+
+    /// COMPARE DEBUG
+    bool operator==(arg_t const &x) const { return std::tie(tau, u, s) == std::tie(x.tau, x.u, x.s); }
+
+    /// Output to stream, DEBUG
+    friend std::ostream &operator<<(std::ostream &stream, arg_t const &t) {
+      return stream << "[t: " << double(t.tau) << ", u: " << t.u << ", lbl: " << t.vertex_label << ", pos: " << t.pos << ", s: " << t.s << "]";
+    }
   };
 
   using c_t    = arg_t<false>;
@@ -53,10 +61,12 @@ namespace triqs_ctint {
       // Use tau-equality to check if cdag and c are from the same vertex
       if (c.tau == cdag.tau) {
         auto res = G0_shift_tau[0](c.u, cdag.u) + (c.u == cdag.u ? 1 : 0) - alpha(c.vertex_label, cdag.pos, c.pos, c.s);
+        std::cerr << "\t Ghat[" << c.u << "," << cdag.u << "](" << double(c.tau) << "," << double(cdag.tau) << "):  " << res << "\n";
         return res;
       }
       auto [s, dtau] = cyclic_difference(c.tau, cdag.tau);
       auto res       = G0_shift_tau[closest_mesh_pt(dtau)](c.u, cdag.u);
+      std::cerr << "\t Ghat[" << c.u << "," << cdag.u << "](" << double(c.tau) << "," << double(cdag.tau) << "):  " << res << "\n";
       // For the equal-time case, consider the order <c cdag>
       return s * res;
     }

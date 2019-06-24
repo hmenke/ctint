@@ -35,6 +35,8 @@ namespace triqs_ctint {
 
     last_solve_params = solve_params;
 
+    DEBUG(solve_params.alpha);
+
     // http://patorjk.com/software/taag/#p=display&f=Calvin%20S&t=TRIQS%20ctint
     if (world.rank() == 0)
       std::cout << "\n"

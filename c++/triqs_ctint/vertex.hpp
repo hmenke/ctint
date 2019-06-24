@@ -84,6 +84,12 @@ namespace triqs_ctint {
 
     /// Fourth operator of the vertex (ingoing, c): block index, non-block
     int b4, u4;
+
+    // DEBUG
+    friend std::ostream &operator<<(std::ostream &out, vertex_idx_t const &idx) {
+      return out << "idx:[[" << idx.b1 << ", " << idx.u1 << "][" << idx.b2 << ", " << idx.u2 << "][" << idx.b3 << ", " << idx.u3 << "][" << idx.b4
+                 << ", " << idx.u4 << "]]";
+    }
   };
 
   /**
@@ -109,6 +115,12 @@ namespace triqs_ctint {
 
     /// Value of auxiliary spin
     int s = 0;
+
+    // DEBUG
+    friend std::ostream &operator<<(std::ostream &out, vertex_t const &v) {
+      return out << " \t=== vertex_t: \n \t\t" << v.idx << "\n \t\ttaus:[" << double(v.tau1) << ", " << double(v.tau2) << ", " << double(v.tau3)
+                 << ", " << double(v.tau4) << "]\n \t\tamp:" << v.amplitude << " prob: " << v.proposition_proba << " label: " << v.vertex_label << " s: " << v.s << "\n";
+    }
   };
 
 } // namespace triqs_ctint

@@ -60,10 +60,25 @@ namespace triqs_ctint {
       if ((pos_c[i] + pos_cdag[i]) % 2) prefactor *= -1.0;
     }
 
+    std::cerr << "\t c0 " << c_lst[0];
+    std::cerr << "  pos_c0 " << pos_c[0] << "\n";
+    std::cerr << "\t cdag0 " << cdag_lst[0];
+    std::cerr << "  pos_cdag0 " <<pos_cdag[0] << "\n";
+    if (c_count == 2) {
+      std::cerr << "\t  c1 " << c_lst[1];
+      std::cerr << "  pos_c1 " << pos_c[1] << "\n";
+      std::cerr << "\t  cdag1 " << cdag_lst[1];
+      std::cerr << "  pos_cdag1 " << pos_cdag[1] << "\n";
+    }
+
     // Perform single or double insertion
     switch (c_count) {
-      case (1): return d->try_insert(pos_c[0], pos_cdag[0], c_lst[0], cdag_lst[0]) * prefactor;
-      case (2): return d->try_insert2(pos_c[0], pos_c[1], pos_cdag[0], pos_cdag[1], c_lst[0], c_lst[1], cdag_lst[0], cdag_lst[1]) * prefactor;
+      case (1): {
+        return d->try_insert(pos_c[0], pos_cdag[0], c_lst[0], cdag_lst[0]) * prefactor;
+      }
+      case (2): {
+        return d->try_insert2(pos_c[0], pos_c[1], pos_cdag[0], pos_cdag[1], c_lst[0], c_lst[1], cdag_lst[0], cdag_lst[1]) * prefactor;
+      }
       default:
         TRIQS_RUNTIME_ERROR << "Not implemented";
         return 0; // avoid compiler warning

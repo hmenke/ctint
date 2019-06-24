@@ -78,16 +78,24 @@ namespace triqs_ctint {
 
     /// Tries to perform the insertions into all dets, returning the det ratio
     g_tau_scalar_t execute_try_insert() {
+      std::cerr << " --- Executing try_insert for all blocks --- \n";
       g_tau_scalar_t det_ratio = 1.0;
-      for (auto i : range(dets->size())) det_ratio *= lazy_op_lst[i].execute_try_insert(&(*dets)[i]);
+      for (auto i : range(dets->size())) {
+        std::cout << "    .. inserting into det " << i << "\n";
+        det_ratio *= lazy_op_lst[i].execute_try_insert(&(*dets)[i]);
+      }
       reset();
       return det_ratio;
     }
 
     /// Tries to perform the removal from all dets, returning the det ratio
     g_tau_scalar_t execute_try_remove() {
+      std::cerr << " --- Executing try_remove for all blocks --- ";
       g_tau_scalar_t det_ratio = 1.0;
-      for (auto i : range(dets->size())) det_ratio *= lazy_op_lst[i].execute_try_remove(&(*dets)[i]);
+      for (auto i : range(dets->size())) {
+        std::cout << "    .. removing from det " << i << "\n";
+        det_ratio *= lazy_op_lst[i].execute_try_remove(&(*dets)[i]);
+      }
       reset();
       return det_ratio;
     }

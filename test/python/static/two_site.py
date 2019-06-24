@@ -14,7 +14,7 @@ test_name = 'two_site'
 ######## physical parameters ########
 U = 1.                          # Density-density interaction for opposite spins
 Up = 1.                         # Density-density interaction for equal spins
-J = 0.2                         # Hunds coupling
+J = 0.0                         # Hunds coupling
 mu = U/4.0
 beta = 10.0
 eps = matrix([  [0.2,0.1],
