@@ -19,7 +19,6 @@ def mpi_print(arg):
 class Solver(SolverCore):
 
     def __init__(self, **constr_params):
-        self.eval_count = 0
         """
         Initialise the solver.
 
@@ -53,7 +52,6 @@ class Solver(SolverCore):
 
     def f(self, x,solve_params):
         #setting up needed parameters
-        self.eval_count = self.eval_count + 1
         assert 'h_int' in solve_params
         if 'n_s' not in solve_params: solve_params['n_s'] = 1
         if 'delta' not in solve_params: solve_params['delta'] = 0.1
@@ -217,7 +215,6 @@ class Solver(SolverCore):
 
         assert 'h_int' in solve_params
         assert 'n_cycles' in solve_params
-        self.eval_count = 0
         delta = solve_params.pop('delta', 0.1)
         if 'n_s' not in solve_params: solve_params['n_s'] = 1
 
@@ -243,28 +240,27 @@ class Solver(SolverCore):
                 km[bl] = make_zero_tail(g_bl, 2)
                 km[bl][1] = np.eye(g_bl.target_shape[0])
                 
-            if 'use_jacobi' not in solve_params: solve_params['use_jacobi'] = True
-            use_jacobi = solve_params['use_jacobi']
-            solve_params.pop('use_jacobi')
             # The numer of terms in h_int determines the leading dimension of alpha
             n_terms = len(list(h_int))
 
-       
-           
             # Calculate initial alpha guess from G0_iw.density(km)
             alpha_init = np.zeros((n_terms, 2, 2, n_s))
             G0_dens = { bl: g_bl.density(km[bl]).real for bl, g_bl in self.G0_iw }
             for n, (term, coeff) in enumerate(h_int):
+
                 bl_0, u_cdag_0 = term[0][1]
                 bl_1, u_cdag_1 = term[1][1]
                 bl_1, u_c_1 = term[2][1]
                 bl_0, u_c_0 = term[3][1]
+
                 idx_cdag_0 = dict(gf_struct)[bl_0].index(u_cdag_0)
                 idx_cdag_1 = dict(gf_struct)[bl_1].index(u_cdag_1)
                 idx_c_1 = dict(gf_struct)[bl_1].index(u_c_1)
-                idx_c_0 = dict(gf_struct)[bl_0].index(u_c_0)     
+                idx_c_0 = dict(gf_struct)[bl_0].index(u_c_0)
+
                 alpha_init[n,0,0,0] = G0_dens[bl_0][idx_c_0,idx_cdag_0]
                 alpha_init[n,1,1,0] = G0_dens[bl_1][idx_c_1,idx_cdag_1]
+
                 if bl_0 == bl_1:
                     alpha_init[n,0,1,0] = G0_dens[bl_0][idx_c_1,idx_cdag_0]
                     alpha_init[n,1,0,0] = G0_dens[bl_0][idx_c_0,idx_cdag_1]
@@ -272,18 +268,15 @@ class Solver(SolverCore):
                     alpha_init[n,0,1,0] = 0
                     alpha_init[n,1,0,0] = 0
 
-            
             # mpi_print("Init Alpha: " + str(alpha_init[...,0]))
             alpha_vec_init = alpha_init.reshape(4 * n_terms * n_s)
             alpha = alpha_init
 
-            
+            use_jacobi = solve_params.pop('use_jacobi', True)
+
             if mpi.is_master_node():
                 # Find alpha on master_node
-
-             
-                self.eval_count = 0
-                if use_jacobi == True:
+                if use_jacobi:
                     mpi_print("Using Jacobi-Matrix for root search")
                     root_finder = root(self.f, alpha_vec_init,args=(solve_params),jac=self.jacobi,method="hybr")
                 else:
