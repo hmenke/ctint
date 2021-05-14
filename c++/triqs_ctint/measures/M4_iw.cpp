@@ -7,7 +7,7 @@ namespace triqs_ctint::measures {
 
     // Construct Matsubara mesh
     gf_mesh<imfreq> iw_mesh{params.beta, Fermion, params.n_iw_M4};
-    gf_mesh<cartesian_product<imfreq, imfreq, imfreq>> M4_iw_mesh{iw_mesh, iw_mesh, iw_mesh};
+    gf_mesh<prod<imfreq, imfreq, imfreq>> M4_iw_mesh{iw_mesh, iw_mesh, iw_mesh};
 
     // Init measurement container and capture view
     results->M4_iw = make_block2_gf(M4_iw_mesh, params.gf_struct);
@@ -16,7 +16,7 @@ namespace triqs_ctint::measures {
 
     // Construct Matsubara mesh for temporary Matrix
     gf_mesh<imfreq> iw_mesh_large{params.beta, Fermion, 3 * params.n_iw_M4};
-    gf_mesh<cartesian_product<imfreq, imfreq>> M_mesh{iw_mesh_large, iw_mesh};
+    gf_mesh<prod<imfreq, imfreq>> M_mesh{iw_mesh_large, iw_mesh};
 
     // Initialize intermediate scattering matrix
     M = block_gf{M_mesh, params.gf_struct};
@@ -26,7 +26,7 @@ namespace triqs_ctint::measures {
       auto init_target_func = [&](int i, int j) {
         return nfft_buf_t<2>{slice_target_to_scalar(M[bl], i, j).data(), params.nfft_buf_size, params.beta};
       };
-      buf_arrarr(bl) = array<nfft_buf_t<2>, 2>{M[bl].target_shape(), init_target_func};
+      buf_arrarr(bl) = array_adapter{M[bl].target_shape(), init_target_func};
     }
   }
 

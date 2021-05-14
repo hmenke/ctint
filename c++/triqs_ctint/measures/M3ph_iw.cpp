@@ -13,7 +13,7 @@ namespace triqs_ctint::measures {
     // Construct Matsubara mesh
     gf_mesh<imfreq> iW_mesh{params.beta, Boson, params.n_iW_M3};
     gf_mesh<imfreq> iw_mesh{params.beta, Fermion, params.n_iw_M3};
-    gf_mesh<cartesian_product<imfreq, imfreq>> M3ph_iw_mesh{iW_mesh, iw_mesh};
+    gf_mesh<prod<imfreq, imfreq>> M3ph_iw_mesh{iW_mesh, iw_mesh};
 
     // Init measurement container and capture view
     results->M3ph_iw_nfft = make_block2_gf(M3ph_iw_mesh, params.gf_struct);
@@ -22,7 +22,7 @@ namespace triqs_ctint::measures {
 
     // Initialize intermediate scattering matrix
     gf_mesh<imfreq> iw_mesh_large{params.beta, Fermion, params.n_iw_M3 + params.n_iW_M3};
-    M  = block_gf{gf_mesh<cartesian_product<imfreq, imfreq>>{iw_mesh_large, iw_mesh}, params.gf_struct};
+    M  = block_gf{gf_mesh<prod<imfreq, imfreq>>{iw_mesh_large, iw_mesh}, params.gf_struct};
     GM = block_gf{iw_mesh, params.gf_struct};
     MG = block_gf{iw_mesh_large, params.gf_struct};
 
@@ -30,21 +30,21 @@ namespace triqs_ctint::measures {
       int bl_size = GM[bl].target_shape()[0];
       return array<dcomplex, 2>(bl_size, bl_size);
     };
-    GMG = array<array<dcomplex, 2>, 1>{make_shape(params.n_blocks()), init_target_func};
+    GMG = array_adapter{make_shape(params.n_blocks()), init_target_func};
 
     // Create nfft buffers
     for (int bl : range(params.n_blocks())) {
       // M
       auto init_func_M = [&](int i, int j) { return nfft_buf_t<2>{slice_target_to_scalar(M[bl], i, j).data(), params.nfft_buf_size, params.beta}; };
-      buf_arrarr(bl)   = array<nfft_buf_t<2>, 2>{M[bl].target_shape(), init_func_M};
+      buf_arrarr(bl)   = array_adapter{M[bl].target_shape(), init_func_M};
 
       // GM
       auto init_func_GM = [&](int i, int j) { return nfft_buf_t<1>{slice_target_to_scalar(GM[bl], i, j).data(), params.nfft_buf_size, params.beta}; };
-      buf_arrarr_GM(bl) = array<nfft_buf_t<1>, 2>{GM[bl].target_shape(), init_func_GM};
+      buf_arrarr_GM(bl) = array_adapter{GM[bl].target_shape(), init_func_GM};
 
       // MG
       auto init_func_MG = [&](int i, int j) { return nfft_buf_t<1>{slice_target_to_scalar(MG[bl], i, j).data(), params.nfft_buf_size, params.beta}; };
-      buf_arrarr_MG(bl) = array<nfft_buf_t<1>, 2>{MG[bl].target_shape(), init_func_MG};
+      buf_arrarr_MG(bl) = array_adapter{MG[bl].target_shape(), init_func_MG};
     }
   }
 
