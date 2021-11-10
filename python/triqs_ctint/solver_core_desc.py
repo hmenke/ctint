@@ -160,7 +160,12 @@ c.add_member(c_name = "chi2ph_tau",
 c.add_member(c_name = "chiAB_tau",
              c_type = "std::optional<gf<imtime>>",
              read_only= True,
-             doc = r"""The correlation function $\chi_AB$ in imaginary times""")
+             doc = r"""The correlation function $\chi_{AB}$ in imaginary times""")
+
+c.add_member(c_name = "chiABC_tau",
+             c_type = "std::optional<gf<imtime> >",
+             read_only= True,
+             doc = r"""The correlation function $\chi_{ABC}$ in imaginary times""")
 
 c.add_member(c_name = "M_iw",
              c_type = "std::optional<g_iw_t>",
@@ -855,6 +860,16 @@ c.add_member(c_name = "chi_B_vec",
              c_type = "std::vector<many_body_operator>",
              initializer = """ {} """,
              doc = r"""The list of all operators B""")
+
+c.add_member(c_name = "measure_chiABC_tau",
+             c_type = "bool",
+             initializer = """ false """,
+             doc = r"""Measure of chiABC by insertion""")
+
+c.add_member(c_name = "chi_ABC_vec",
+             c_type = "std::vector<std::vector<many_body_operator>>",
+             initializer = """ {} """,
+             doc = r"""The list of all operator triples (A,B,C)""")
 
 c.add_member(c_name = "nfft_buf_size",
              c_type = "int",

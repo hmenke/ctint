@@ -172,6 +172,11 @@ namespace triqs_ctint {
     /// The list of all operators B
     std::vector<many_body_operator> chi_B_vec = {};
 
+    /// Measure of chiAB by insertion
+    bool measure_chiABC_tau = false;
+    /// The list of all operators
+    std::vector<std::vector<many_body_operator>> chi_ABC_vec = {};
+
     /// Size of the Nfft buffer
     int nfft_buf_size = 500;
 

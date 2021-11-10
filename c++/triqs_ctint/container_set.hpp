@@ -81,8 +81,11 @@ namespace triqs_ctint {
     /// The equal time correlator $\chi_2$ in the particle-hole channel in imaginary times as obtained by operator insertion
     std::optional<chi2_tau_t> chi2ph_tau;
 
-    /// The correlation function $\chi_AB$ in imaginary times
+    /// The correlation function $\chi_{AB}$ in imaginary times
     std::optional<gf<imtime>> chiAB_tau;
+
+    /// The correlation function $\chi_{ABC}$ in imaginary times
+    std::optional<gf<imtime>> chiABC_tau;
 
     //============ Containers dependent on measured quantities
 
@@ -210,6 +213,7 @@ namespace triqs_ctint {
       h5_write(grp, "chi2pp_tau", c.chi2pp_tau);
       h5_write(grp, "chi2ph_tau", c.chi2ph_tau);
       h5_write(grp, "chiAB_tau", c.chiAB_tau);
+      h5_write(grp, "chiABC_tau", c.chiABC_tau);
       h5_write(grp, "M_iw", c.M_iw);
       h5_write(grp, "G_iw", c.G_iw);
       h5_write(grp, "Sigma_iw", c.Sigma_iw);
@@ -272,6 +276,7 @@ namespace triqs_ctint {
       h5_read(grp, "chi2pp_tau", c.chi2pp_tau);
       h5_read(grp, "chi2ph_tau", c.chi2ph_tau);
       h5_read(grp, "chiAB_tau", c.chiAB_tau);
+      h5_read(grp, "chiABC_tau", c.chiABC_tau);
       h5_read(grp, "M_iw", c.M_iw);
       h5_read(grp, "G_iw", c.G_iw);
       h5_read(grp, "Sigma_iw", c.Sigma_iw);
