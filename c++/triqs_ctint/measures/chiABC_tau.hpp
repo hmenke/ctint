@@ -29,8 +29,12 @@ namespace triqs_ctint::measures {
     gf_view<imtime> chiABC_tau_;
 
     // The bosonic operator vectors
-    using op_term_t = std::tuple<dcomplex, std::pair<int, int>, std::pair<int, int>>;
-    std::vector<std::tuple<std::vector<op_term_t>, std::vector<op_term_t>, std::vector<op_term_t>>> op_vec;
+    using op_term_t = std::tuple<
+        dcomplex, // prefactor
+        std::vector<std::pair<int, int>>, // list of (block, index) for c_dag
+        std::vector<std::pair<int, int>>  // list of (block, index) for c
+        >;
+    std::vector<std::vector<op_term_t>> op_vec;
 
     // The average sign
     mc_weight_t Z = 0.0;

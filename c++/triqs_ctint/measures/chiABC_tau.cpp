@@ -11,11 +11,29 @@ namespace triqs_ctint::measures {
     if (params.chi_ABC_vec.size() == 0)
       TRIQS_RUNTIME_ERROR << " Empty operator vector detected in chiABC measurement \n";
 
+    auto get_terms = [] (many_body_operator const &A, triqs::hilbert_space::gf_struct_t const &gf_struct) {
+      std::vector<op_term_t> terms;
+      for (auto const &term : A) {
+        auto const &m = term.monomial;
+        if (m.size() % 2 != 0)
+          TRIQS_RUNTIME_ERROR << " Cannot measure odd number of operators\n";
+        std::vector<std::pair<int, int>> cdag, c;
+        for (auto &&entry : m) {
+          auto [bl, i] = get_int_indices(entry, gf_struct);
+          if (entry.dagger) {
+            cdag.emplace_back(bl, i);
+          } else {
+            c.emplace_back(bl, i);
+          }
+        }
+        terms.emplace_back(term.coef, cdag, c);
+      }
+      return terms;
+    };
+
+    op_vec.reserve(params.chi_ABC_vec.size());
     for (auto&& op : params.chi_ABC_vec) {
-      TRIQS_ASSERT(op.size() == 3);
-      op_vec.emplace_back(get_terms(op[0], params.gf_struct),
-                          get_terms(op[1], params.gf_struct),
-                          get_terms(op[2], params.gf_struct));
+      op_vec.emplace_back(get_terms(op, params.gf_struct));
     }
 
     // Init measurement container and capture view
@@ -30,58 +48,40 @@ namespace triqs_ctint::measures {
 
     // [(n("up", 0), n("down", 0) + n("up", 1), n("up", 0)), (n("up", 0), n("down", 0), n("up", 0))]
     for (auto [i, op] : enumerate(op_vec)) {
-      auto const & [A, B, C] = op;
 
-      for (auto &[coef_C, bl_pair_C, idx_pair_C] : C) {
+      for (auto &&[coef, cdag_list, c_list] : op) {
+        std::array<std::vector<std::tuple<size_t, c_t>>, 2> cs{};
+        std::array<std::vector<std::tuple<size_t, cdag_t>>, 2> cdags{};
 
-        auto [idx_cdag_C, idx_c_C] = idx_pair_C;
-        auto cdag_C                = cdag_t{tau_t{5}, idx_cdag_C};
-        auto c_C                   = c_t{tau_t{4}, idx_c_C};
-        auto [bl_cdag_C, bl_c_C]   = bl_pair_C;
+        TRIQS_ASSERT(cs[0].size() == 0);
+        TRIQS_ASSERT(cs[1].size() == 0);
+        TRIQS_ASSERT(cdags[0].size() == 0);
+        TRIQS_ASSERT(cdags[1].size() == 0);
 
-        for (auto &[coef_B, bl_pair_B, idx_pair_B] : B) {
+        for (uint32_t j = 0; j < static_cast<uint32_t>(cdag_list.size()); ++j) {
+          auto &&[bl_cdag, idx_cdag] = cdag_list[j];
+          auto &&[bl_c, idx_c]       = c_list[j];
+          auto cdag                  = cdag_t{tau_t{2*j + 1}, idx_cdag};
+          auto c                     = c_t{tau_t{2*j}, idx_c};
 
-          auto [idx_cdag_B, idx_c_B] = idx_pair_B;
-          auto cdag_B                = cdag_t{tau_t{3}, idx_cdag_B};
-          auto c_B                   = c_t{tau_t{2}, idx_c_B};
-          auto [bl_cdag_B, bl_c_B]   = bl_pair_B;
+          cs[bl_c].emplace_back(cs[bl_c].size(), c);
+          cdags[bl_cdag].emplace_back(cdags[bl_cdag].size(), cdag);
+        }
 
-          for (auto &[coef_A, bl_pair_A, idx_pair_A] : A) {
-
-            auto [idx_cdag_A, idx_c_A] = idx_pair_A;
-            auto cdag_A                = cdag_t{tau_t{1}, idx_cdag_A};
-            auto c_A                   = c_t{tau_t{0}, idx_c_A};
-            auto [bl_cdag_A, bl_c_A]   = bl_pair_A;
-
-            // Determine the block order in the quartet of operators
-            bool is_dens = (bl_cdag_A == bl_c_A && bl_cdag_B == bl_c_B && bl_cdag_C == bl_c_C);
-            TRIQS_ASSERT(is_dens);
-            bool is_AB = (bl_cdag_A == bl_c_B && bl_cdag_B == bl_c_A);
-            bool is_BC = (bl_cdag_B == bl_c_C && bl_cdag_C == bl_c_B);
-            bool is_AC = (bl_cdag_A == bl_c_C && bl_cdag_C == bl_c_A);
-            bool is_ABC = is_AB && is_BC && is_AC;
-
-            auto &det_1 = qmc_config.dets[bl_cdag_A];
-
-            if (is_ABC) {
-              chiABC_tau_[0](i, 0) += coef_A * coef_B * coef_C * sign * det_1.try_insert_k({0, 1, 2}, {0, 1, 2}, {c_A, c_B, c_C}, {cdag_A, cdag_B, cdag_C});
-            } else if (is_AB) {
-              auto &det_2 = qmc_config.dets[bl_cdag_C];
-              chiABC_tau_[0](i, 0) += coef_A * coef_B * coef_C * sign * det_1.try_insert2(0, 1, 0, 1, c_A, c_B, cdag_A, cdag_B) * det_2.try_insert(0, 0, c_C, cdag_C);
-              det_2.reject_last_try();
-            } else if (is_BC) {
-              auto &det_2 = qmc_config.dets[bl_cdag_B];
-              chiABC_tau_[0](i, 0) += coef_A * coef_B * coef_C * sign * det_1.try_insert(0, 0, c_A, cdag_A) * det_2.try_insert2(0, 1, 0, 1, c_B, c_C, cdag_B, cdag_C);
-              det_2.reject_last_try();
-            } else if (is_AC) {
-              auto &det_2 = qmc_config.dets[bl_cdag_B];
-              chiABC_tau_[0](i, 0) += coef_A * coef_B * coef_C * sign * det_1.try_insert2(0, 1, 0, 1, c_A, c_C, cdag_A, cdag_C) * det_2.try_insert(0, 0, c_B, cdag_B);
-              det_2.reject_last_try();
-            }
-            // Note: All other block combinations vanish
-
-            det_1.reject_last_try();
-          }
+        if (cs[0].size() > 0 && cs[1].size() > 0) {
+          auto &det_0 = qmc_config.dets[0];
+          auto &det_1 = qmc_config.dets[1];
+          chiABC_tau_[0](i, 0) += coef * sign * det_0.try_insert_k(cs[0], cdags[0]) * det_1.try_insert_k(cs[1], cdags[1]);
+          det_0.reject_last_try();
+          det_1.reject_last_try();
+        } else if (cs[0].size() > 0 && cs[1].size() == 0) {
+          auto &det_0 = qmc_config.dets[0];
+          chiABC_tau_[0](i, 0) += coef * sign * det_0.try_insert_k(cs[0], cdags[0]);
+          det_0.reject_last_try();
+        } else if (cs[0].size() == 0 && cs[1].size() > 0) {
+          auto &det_1 = qmc_config.dets[1];
+          chiABC_tau_[0](i, 0) += coef * sign * det_1.try_insert_k(cs[1], cdags[1]);
+          det_1.reject_last_try();
         }
       }
     }

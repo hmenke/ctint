@@ -867,7 +867,7 @@ c.add_member(c_name = "measure_chiABC_tau",
              doc = r"""Measure of chiABC by insertion""")
 
 c.add_member(c_name = "chi_ABC_vec",
-             c_type = "std::vector<std::vector<many_body_operator>>",
+             c_type = "std::vector<many_body_operator>",
              initializer = """ {} """,
              doc = r"""The list of all operator triples (A,B,C)""")
 
