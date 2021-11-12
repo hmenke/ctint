@@ -53,17 +53,15 @@ namespace triqs_ctint::measures {
         std::array<std::vector<std::tuple<size_t, c_t>>, 2> cs{};
         std::array<std::vector<std::tuple<size_t, cdag_t>>, 2> cdags{};
 
-        TRIQS_ASSERT(cs[0].size() == 0);
-        TRIQS_ASSERT(cs[1].size() == 0);
-        TRIQS_ASSERT(cdags[0].size() == 0);
-        TRIQS_ASSERT(cdags[1].size() == 0);
-
-        for (uint32_t j = 0; j < static_cast<uint32_t>(cdag_list.size()); ++j) {
-          auto &&[bl_cdag, idx_cdag] = cdag_list[j];
-          auto &&[bl_c, idx_c]       = c_list[j];
-          auto cdag                  = cdag_t{tau_t{2*j + 1}, idx_cdag};
-          auto c                     = c_t{tau_t{2*j}, idx_c};
-
+        TRIQS_ASSERT(cdag_list.size() == c_list.size());
+        uint32_t const N_op = cdag_list.size();
+        for (auto &&[cdag_list_entry, c_list_entry] : zip(cdag_list, c_list)) {
+          auto &&[bl_cdag, idx_cdag] = cdag_list_entry;
+          auto &&[bl_c, idx_c]       = c_list_entry;
+          uint32_t const cdag_tau    = N_op + cdags[bl_cdag].size();
+          uint32_t const c_tau       = cs[bl_c].size();
+          auto cdag                  = cdag_t{tau_t{cdag_tau}, idx_cdag};
+          auto c                     = c_t{tau_t{c_tau}, idx_c};
           cs[bl_c].emplace_back(cs[bl_c].size(), c);
           cdags[bl_cdag].emplace_back(cdags[bl_cdag].size(), cdag);
         }
