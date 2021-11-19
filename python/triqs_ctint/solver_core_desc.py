@@ -318,6 +318,8 @@ c.add_method("""void solve (**triqs_ctint::solve_params_t)""",
 +------------------------+--------------------------------------+-----------------------------------------+-----------------------------------------------------------+
 | use_double_insertion   | bool                                 | false                                   | Use double insertion                                      |
 +------------------------+--------------------------------------+-----------------------------------------+-----------------------------------------------------------+
+| insertion_types        | std::vector<int>                     | {1}                                     | Types of insertions to use                                |
++------------------------+--------------------------------------+-----------------------------------------+-----------------------------------------------------------+
 | max_time               | int                                  | -1                                      | Maximum running time in seconds (-1 : no limit)           |
 +------------------------+--------------------------------------+-----------------------------------------+-----------------------------------------------------------+
 | verbosity              | int                                  | mpi::communicator().rank()==0?3:0       | Verbosity                                                 |
@@ -433,6 +435,11 @@ c.add_member(c_name = "use_double_insertion",
              c_type = "bool",
              initializer = """ false """,
              doc = r"""Use double insertion""")
+
+c.add_member(c_name = "insertion_types",
+             c_type = "std::vector<int>",
+             initializer = """ std::vector<int>{1} """,
+             doc = r"""Types of insertions to use""")
 
 c.add_member(c_name = "max_time",
              c_type = "int",
