@@ -145,7 +145,7 @@ namespace triqs_ctint {
 
     // Assert compatibility between alpha tensor and h_int
     long n_terms = std::distance(p.h_int.begin(), p.h_int.end());
-    if (p.alpha.shape() != std::array<long, 4>{n_terms, 2, 2, p.n_s})
+    if (p.alpha_iw.shape() != std::array<long, 5>{n_terms, 2, 2, p.n_s, constr_params.n_iw})
       TRIQS_RUNTIME_ERROR << "Error: Alpha and h_int are incompatible: Different number of density-density terms \n";
 
     // Loop over static density-density interaction terms
@@ -162,11 +162,11 @@ namespace triqs_ctint {
 
       // Shift equal-time Green function components according to alpha-tensor
       for (long s : range(p.n_s)) {
-        G0_shift_iw_inv[bl_0].data()(range(), idx_cdag_0, idx_c_0) -= p.alpha(n, 1, 1, s) * U_scalar_t(term.coef) / p.n_s;
-        G0_shift_iw_inv[bl_1].data()(range(), idx_cdag_1, idx_c_1) -= p.alpha(n, 0, 0, s) * U_scalar_t(term.coef) / p.n_s;
+        G0_shift_iw_inv[bl_0].data()(range(), idx_cdag_0, idx_c_0) -= p.alpha_iw(n, 1, 1, s, range()) * U_scalar_t(term.coef) / p.n_s;
+        G0_shift_iw_inv[bl_1].data()(range(), idx_cdag_1, idx_c_1) -= p.alpha_iw(n, 0, 0, s, range()) * U_scalar_t(term.coef) / p.n_s;
         if (bl_0 == bl_1) { // Cross terms are only possible for equal blocks
-          G0_shift_iw_inv[bl_0].data()(range(), idx_cdag_0, idx_c_1) += p.alpha(n, 1, 0, s) * U_scalar_t(term.coef) / p.n_s;
-          G0_shift_iw_inv[bl_1].data()(range(), idx_cdag_1, idx_c_0) += p.alpha(n, 0, 1, s) * U_scalar_t(term.coef) / p.n_s;
+          G0_shift_iw_inv[bl_0].data()(range(), idx_cdag_0, idx_c_1) += p.alpha_iw(n, 1, 0, s, range()) * U_scalar_t(term.coef) / p.n_s;
+          G0_shift_iw_inv[bl_1].data()(range(), idx_cdag_1, idx_c_0) += p.alpha_iw(n, 0, 1, s, range()) * U_scalar_t(term.coef) / p.n_s;
         }
       }
     }

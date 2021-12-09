@@ -65,6 +65,9 @@ namespace triqs_ctint {
     /// Alpha tensor
     alpha_t alpha;
 
+    /// Frequency-dependent alpha tensor
+    alpha_iw_t alpha_iw;
+
     /// Number of MC cycles
     int n_cycles;
 

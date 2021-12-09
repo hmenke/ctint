@@ -56,6 +56,9 @@ namespace triqs_ctint {
   /// Container type of the alpha function. alpha(vertex_index, aux_spin)
   using alpha_t = array<double, 4>;
 
+  /// Container type of the frequency-dependent alpha function. alpha(vertex_index, iw, aux_spin)
+  using alpha_iw_t = array<double, 5>;
+
   /// The structure of the gf : block_idx -> pair of block_name and index list (int/string)
   using triqs::hilbert_space::gf_struct_t;
 

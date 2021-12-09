@@ -70,6 +70,35 @@ class Solver(SolverCore):
         assert bl0 == bl0p and bl1 == bl1p
         return [bl0, bl1, u0, u0p, u1, u1p]
 
+    def alpha_reshape_and_set_tail(self, alpha_vec, alpha_0):
+        assert len(alpha_vec) % len(alpha_0) == 0, "Wrong dimensions"
+
+        n_alpha_iw = len(alpha_vec) // len(alpha_0)
+        alpha_vec = alpha_vec.reshape((*alpha_0.shape, n_alpha_iw))
+
+        n_iw = self.constr_params["n_iw"]
+        iw_0 = n_iw // 2
+
+        alpha_iw = np.empty((*alpha0.shape, n_iw))
+        alpha_iw[...,:] = alpha_0
+        for c, n in enumerate(range(-n_alpha_iw // 2, n_alpha_iw // 2)):
+            alpha_iw[..., n_iw_0 + n] = alpha_vec[..., c]
+
+        return alpha_iw
+
+    def g(self, alpha_vec, G0_target_iw, alpha_target_tau0, solve_params):
+        alpha_iw = alpha_reshape_and_set_tail(alpha_vec, alpha_target_tau0) # FIXME: tails
+        _params = solve_params.copy()
+        _params.update(self.constr_params)
+        _params['alpha'] = alpha_target_tau0
+        _params['alpha_iw'] = alpha_iw
+        G0_shift_iw = self.prepare_G0_shift_iw(_params) # FIXME: params
+        measure = 0.0
+        for bl, _ in G0_shift_iw:
+            measure += np.sum(np.abs(G0_shift_iw[bl].data - G0_target_iw[bl].data)**2)
+        measure += np.sum(np.abs(np.mean(alpha_iw, axis=-1) - alpha_target_tau_0)**2)
+        return measure
+
     def f(self, x, solve_params):
 
         # Parameters
@@ -81,6 +110,7 @@ class Solver(SolverCore):
         _alpha = x.reshape(n_terms, 2, 2, 1)
         _params = solve_params.copy()
         _params['alpha'] = _alpha
+        _params['alpha_iw'] = np.repeat(_alpha, self.constr_params.n_iw).reshape((*_alpha.shape, self.constr_params.n_iw))
         _params.update(self.constr_params)
 
         # Prepare the inverse of G0_iw and the known high-frequency moments
@@ -130,6 +160,7 @@ class Solver(SolverCore):
         _alpha = x.reshape(n_terms, 2, 2, 1)
         _params = solve_params.copy()
         _params['alpha'] = _alpha
+        _params['alpha_iw'] = np.repeat(_alpha, self.constr_params.n_iw).reshape((*_alpha.shape, self.constr_params.n_iw))
         _params.update(self.constr_params)
 
         # Prepare the inverse of G0_iw
@@ -188,9 +219,14 @@ class Solver(SolverCore):
                      If not given, it will be constructed automatically.
         """
 
+        # temporary
+        n_s = solve_params.get('n_s', 1)
+        assert n_s == 1
+
         assert 'n_cycles' in solve_params, "Solve parameter n_cycles required"
 
-        if 'alpha' not in solve_params:
+        alpha_mode = solve_params.pop("alpha_mode", "find_alpha")
+        if alpha_mode == "find_alpha":
 
             # Parameters
             gf_struct = self.constr_params['gf_struct']
@@ -216,20 +252,33 @@ class Solver(SolverCore):
             # The numer of terms in h_int determines the leading dimension of alpha
             n_terms = len(list(h_int))
 
-            # Precalculate the G0_iw densities
-            G0_dens = { bl: g_bl.density(km[bl]).real for bl, g_bl in self.G0_iw }
-
-            # Calculate initial alpha guess from G0_iw.density(km)
             # We always solve the self-consistency assuming n_s == 1
             # If n_s > 1 we use this only in the post-processing of alpha
             solve_params['n_s'] = 1
-            alpha_init = np.zeros((n_terms, 2, 2, 1))
-            for n, (term, coeff) in enumerate(h_int):
-                bl0, bl1, u0, u0p, u1, u1p = self.indices_from_quartic_term(term, gf_struct)
-                alpha_init[n,0,0,0] = G0_dens[bl0][u0p,u0]
-                alpha_init[n,0,1,0] = G0_dens[bl0][u1p,u0] * (bl0 == bl1)
-                alpha_init[n,1,0,0] = G0_dens[bl0][u0p,u1] * (bl0 == bl1)
-                alpha_init[n,1,1,0] = G0_dens[bl1][u1p,u1]
+            if 'alpha' in solve_params:
+                alpha_init = solve_params['alpha']
+                if alpha_init.shape[-1] == 1:
+                    # undo the delta shift
+                    for n, (term, coeff) in enumerate(h_int):
+                        alpha_init[n,0,0,0] -= - sign(coeff) * delta
+                        alpha_init[n,1,1,0] -= delta
+                        alpha_init[n,0,1,0] -= delta * (abs(alpha_init[n,0,1,0]) > 1e-6)
+                        alpha_init[n,1,0,0] -= sign(coeff) * delta * (abs(alpha_init[n,1,0,0]) > 1e-6)
+                else:
+                    # Project the supplied alpha on n_s = 1 in case the provided one was n_s = 2
+                    # This will naturally remove the opposite delta
+                    alpha_init = np.mean(alpha_init, axis=-1)
+            else:
+                # Calculate initial alpha guess from G0_iw.density(km)
+                alpha_init = np.zeros((n_terms, 2, 2, 1))
+                # Precalculate the G0_iw densities
+                G0_dens = { bl: g_bl.density(km[bl]).real for bl, g_bl in self.G0_iw }
+                for n, (term, coeff) in enumerate(h_int):
+                    bl0, bl1, u0, u0p, u1, u1p = self.indices_from_quartic_term(term, gf_struct)
+                    alpha_init[n,0,0,0] = G0_dens[bl0][u0p,u0]
+                    alpha_init[n,0,1,0] = G0_dens[bl0][u1p,u0] * (bl0 == bl1)
+                    alpha_init[n,1,0,0] = G0_dens[bl0][u0p,u1] * (bl0 == bl1)
+                    alpha_init[n,1,1,0] = G0_dens[bl1][u1p,u1]
 
             # mpi_print("Init Alpha: " + str(alpha_init[...,0]))
             alpha_vec_init = alpha_init.reshape(4 * n_terms)
@@ -272,6 +321,43 @@ class Solver(SolverCore):
                 mpi_print("Alpha Tensor s = 2:")
                 mpi_print(str(alpha[...,1]))
             solve_params['alpha'] = alpha
+            solve_params['alpha_iw'] = np.repeat(alpha, self.constr_params.n_iw).reshape((*alpha.shape, self.constr_params.n_iw))
+        elif alpha_mode == "find_alpha_tau":
+            G0_target_iw = solve_params.pop("G0_target_iw")
+            alpha_iw = solve_params["alpha_iw"]
+            n_alpha_iw = solve_parmas.pop("n_alpha_iw", 100)
+            n_s = solve_params["n_s"]
+
+            # The numer of terms in h_int determines the leading dimension of alpha
+            h_int = solve_params['h_int']
+            n_terms = len(list(h_int))
+
+            # integrate out iw to get alpha(tau=0)
+            alpha_target_tau0 = np.mean(alpha_iw, axis=-1)
+            # construct initial guess from alpha(tau=0)
+            alpha0 = np.repeat(alpha_target_tau0, n_alpha_iw)
+
+            output = optimize.minimize(
+                g,
+                alpha0,
+                args=(G0_target_iw, alpha_target_tau0, solve_params),
+                #method='SLSQP',
+            )
+
+            output_x = output.x.reshape(n_terms, 2, 2, n_s, n_alpha_iw)
+            alpha_tail = alpha_vec_to_gf(output.x, alpha_target_tau0)
+            n_iw = alpha_tail.shape[-1]
+            alpha_tail.data[...,:n_iw // 2 - n_alpha_iw // 2] = output_x[...,0]
+            alpha_tail.data[...,n_iw // 2 + n_alpha_iw // 2:] = output_x[...,-1]
+
+            solve_params['alpha'] = np.mean(alpha_tail, axis=-1)
+            solve_params['alpha_iw'] = alpha_tail
+
+            return alpha_tail
+        elif alpha_mode == "use_alpha":
+            assert "alpha" in solve_params, f"Need to set alpha in alpha_mode={alpha_mode}"
+        else:
+            raise Exception(f"No such alpha_mode: {alpha_mode}")
 
         solve_status = SolverCore.solve(self, **solve_params)
         return solve_status
