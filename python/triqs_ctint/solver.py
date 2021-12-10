@@ -3,7 +3,7 @@ from triqs.gf import *
 from triqs.utility import mpi
 
 import numpy as np
-from scipy.optimize import root
+from scipy.optimize import root, minimize
 
 
 # === Some utility functions
@@ -79,24 +79,29 @@ class Solver(SolverCore):
         n_iw = self.constr_params["n_iw"]
         iw_0 = n_iw // 2
 
-        alpha_iw = np.empty((*alpha0.shape, n_iw))
-        alpha_iw[...,:] = alpha_0
+        alpha_iw = np.empty((*alpha_0.shape, n_iw))
+        alpha_iw[...,:] = alpha_0[...,np.newaxis]
         for c, n in enumerate(range(-n_alpha_iw // 2, n_alpha_iw // 2)):
-            alpha_iw[..., n_iw_0 + n] = alpha_vec[..., c]
+            alpha_iw[..., iw_0 + n] = alpha_vec[..., c]
 
         return alpha_iw
 
     def g(self, alpha_vec, G0_target_iw, alpha_target_tau0, solve_params):
-        alpha_iw = alpha_reshape_and_set_tail(alpha_vec, alpha_target_tau0) # FIXME: tails
+        alpha_iw = self.alpha_reshape_and_set_tail(alpha_vec, alpha_target_tau0) # FIXME: tails
         _params = solve_params.copy()
         _params.update(self.constr_params)
         _params['alpha'] = alpha_target_tau0
         _params['alpha_iw'] = alpha_iw
-        G0_shift_iw = self.prepare_G0_shift_iw(_params) # FIXME: params
+
+        # Prepare the inverse of G0_iw
+        for bl, g_bl in self.G0_iw:
+            self.G0_iw_inv[bl] << inverse(g_bl)
+        self.prepare_G0_shift_iw(**_params)
+
         measure = 0.0
-        for bl, _ in G0_shift_iw:
-            measure += np.sum(np.abs(G0_shift_iw[bl].data - G0_target_iw[bl].data)**2)
-        measure += np.sum(np.abs(np.mean(alpha_iw, axis=-1) - alpha_target_tau_0)**2)
+        for bl, g_bl in self.G0_shift_iw:
+            measure += np.sum(np.abs(g_bl.data - G0_target_iw[bl].data)**2)
+        measure += np.sum(np.abs(np.mean(alpha_iw, axis=-1) - alpha_target_tau0)**2)
         return measure
 
     def f(self, x, solve_params):
@@ -325,7 +330,7 @@ class Solver(SolverCore):
         elif alpha_mode == "find_alpha_tau":
             G0_target_iw = solve_params.pop("G0_target_iw")
             alpha_iw = solve_params["alpha_iw"]
-            n_alpha_iw = solve_parmas.pop("n_alpha_iw", 100)
+            n_alpha_iw = solve_params.pop("n_alpha_iw", 100)
             n_s = solve_params["n_s"]
 
             # The numer of terms in h_int determines the leading dimension of alpha
@@ -337,23 +342,23 @@ class Solver(SolverCore):
             # construct initial guess from alpha(tau=0)
             alpha0 = np.repeat(alpha_target_tau0, n_alpha_iw)
 
-            output = optimize.minimize(
-                g,
+            output = minimize(
+                self.g,
                 alpha0,
                 args=(G0_target_iw, alpha_target_tau0, solve_params),
                 #method='SLSQP',
             )
 
             output_x = output.x.reshape(n_terms, 2, 2, n_s, n_alpha_iw)
-            alpha_tail = alpha_vec_to_gf(output.x, alpha_target_tau0)
+            alpha_tail = self.alpha_reshape_and_set_tail(output.x, alpha_target_tau0)
             n_iw = alpha_tail.shape[-1]
-            alpha_tail.data[...,:n_iw // 2 - n_alpha_iw // 2] = output_x[...,0]
-            alpha_tail.data[...,n_iw // 2 + n_alpha_iw // 2:] = output_x[...,-1]
+            alpha_tail[...,:n_iw // 2 - n_alpha_iw // 2] = output_x[...,0]
+            alpha_tail[...,n_iw // 2 + n_alpha_iw // 2:] = output_x[...,-1]
 
             solve_params['alpha'] = np.mean(alpha_tail, axis=-1)
             solve_params['alpha_iw'] = alpha_tail
 
-            return alpha_tail
+            return alpha, alpha_tail
         elif alpha_mode == "use_alpha":
             assert "alpha" in solve_params, f"Need to set alpha in alpha_mode={alpha_mode}"
         else:
