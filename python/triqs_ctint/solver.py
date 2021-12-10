@@ -71,9 +71,9 @@ class Solver(SolverCore):
         return [bl0, bl1, u0, u0p, u1, u1p]
 
     def alpha_reshape_and_set_tail(self, alpha_vec, alpha_0):
-        assert len(alpha_vec) % len(alpha_0) == 0, "Wrong dimensions"
+        assert alpha_vec.size % alpha_0.size == 0, "Wrong dimensions"
 
-        n_alpha_iw = len(alpha_vec) // len(alpha_0)
+        n_alpha_iw = alpha_vec.size // alpha_0.size
         alpha_vec = alpha_vec.reshape((*alpha_0.shape, n_alpha_iw))
 
         n_iw = self.constr_params["n_iw"]
