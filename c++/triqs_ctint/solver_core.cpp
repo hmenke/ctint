@@ -145,7 +145,7 @@ namespace triqs_ctint {
 
     // Assert compatibility between alpha tensor and h_int
     long n_terms = std::distance(p.h_int.begin(), p.h_int.end());
-    if (p.alpha_iw.shape() != std::array<long, 5>{n_terms, 2, 2, p.n_s, constr_params.n_iw})
+    if (p.alpha_iw.shape() != std::array<long, 5>{n_terms, 2, 2, p.n_s, 2 * constr_params.n_iw})
       TRIQS_RUNTIME_ERROR << "Error: Alpha and h_int are incompatible: Different number of density-density terms \n";
 
     // Loop over static density-density interaction terms

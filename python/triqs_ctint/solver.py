@@ -74,23 +74,22 @@ class Solver(SolverCore):
         assert alpha_vec.size % alpha_0.size == 0, "Wrong dimensions"
 
         n_alpha_iw = alpha_vec.size // alpha_0.size
+        n_iw = self.constr_params['n_iw']
+
         alpha_vec = alpha_vec.reshape((*alpha_0.shape, n_alpha_iw))
+        alpha_iw = np.empty((*alpha_0.shape, 2 * n_iw))
 
-        n_iw = self.constr_params["n_iw"]
-        iw_0 = n_iw // 2
-
-        alpha_iw = np.empty((*alpha_0.shape, n_iw))
         alpha_iw[...,:] = alpha_0[...,np.newaxis]
-        for c, n in enumerate(range(-n_alpha_iw // 2, n_alpha_iw // 2)):
-            alpha_iw[..., iw_0 + n] = alpha_vec[..., c]
+        alpha_iw[...,n_iw - n_alpha_iw // 2:n_iw + n_alpha_iw // 2] = alpha_vec
 
         return alpha_iw
 
     def g(self, alpha_vec, G0_target_iw, alpha_target_tau0, solve_params):
         alpha_iw = self.alpha_reshape_and_set_tail(alpha_vec, alpha_target_tau0) # FIXME: tails
+        alpha_tau0 = np.mean(alpha_iw, axis=-1)
         _params = solve_params.copy()
         _params.update(self.constr_params)
-        _params['alpha'] = alpha_target_tau0
+        _params['alpha'] = alpha_tau0
         _params['alpha_iw'] = alpha_iw
 
         # Prepare the inverse of G0_iw
@@ -98,16 +97,16 @@ class Solver(SolverCore):
             self.G0_iw_inv[bl] << inverse(g_bl)
         self.prepare_G0_shift_iw(**_params)
 
-        measure = 0.0
-        for bl, g_bl in self.G0_shift_iw:
-            measure += np.sum(np.abs(g_bl.data - G0_target_iw[bl].data)**2)
-        measure += np.sum(np.abs(np.mean(alpha_iw, axis=-1) - alpha_target_tau0)**2)
+        measure_gf = sum(np.sum(np.abs(g_bl.data - G0_target_iw[bl].data)**2) for bl, g_bl in self.G0_shift_iw)
+        measure_alpha = np.sum(np.abs(alpha_tau0 - alpha_target_tau0)**2)
+        measure = measure_gf + measure_alpha
         return measure
 
     def f(self, x, solve_params):
 
         # Parameters
         gf_struct = self.constr_params['gf_struct']
+        n_iw = self.constr_params['n_iw']
         h_int = solve_params['h_int']
         n_terms = len(list(h_int))
 
@@ -115,7 +114,7 @@ class Solver(SolverCore):
         _alpha = x.reshape(n_terms, 2, 2, 1)
         _params = solve_params.copy()
         _params['alpha'] = _alpha
-        _params['alpha_iw'] = np.repeat(_alpha, self.constr_params.n_iw).reshape((*_alpha.shape, self.constr_params.n_iw))
+        _params['alpha_iw'] = np.repeat(_alpha, 2*n_iw).reshape((*_alpha.shape, n_iw))
         _params.update(self.constr_params)
 
         # Prepare the inverse of G0_iw and the known high-frequency moments
@@ -158,6 +157,7 @@ class Solver(SolverCore):
 
         # Parameters
         gf_struct = self.constr_params['gf_struct']
+        n_iw = self.constr_params['n_iw']
         h_int = solve_params['h_int']
         n_terms = len(list(h_int))
 
@@ -165,7 +165,7 @@ class Solver(SolverCore):
         _alpha = x.reshape(n_terms, 2, 2, 1)
         _params = solve_params.copy()
         _params['alpha'] = _alpha
-        _params['alpha_iw'] = np.repeat(_alpha, self.constr_params.n_iw).reshape((*_alpha.shape, self.constr_params.n_iw))
+        _params['alpha_iw'] = np.repeat(_alpha, 2*n_iw).reshape((*_alpha.shape, 2*n_iw))
         _params.update(self.constr_params)
 
         # Prepare the inverse of G0_iw
@@ -235,6 +235,7 @@ class Solver(SolverCore):
 
             # Parameters
             gf_struct = self.constr_params['gf_struct']
+            n_iw = self.constr_params['n_iw']
             h_int = solve_params['h_int']
             delta = solve_params.pop('delta', 0.1)
             n_s = solve_params.get('n_s', 1)
@@ -326,11 +327,12 @@ class Solver(SolverCore):
                 mpi_print("Alpha Tensor s = 2:")
                 mpi_print(str(alpha[...,1]))
             solve_params['alpha'] = alpha
-            solve_params['alpha_iw'] = np.repeat(alpha, self.constr_params.n_iw).reshape((*alpha.shape, self.constr_params.n_iw))
+            solve_params['alpha_iw'] = np.repeat(alpha, 2*n_iw).reshape((*alpha.shape, 2*n_iw))
         elif alpha_mode == "find_alpha_tau":
             G0_target_iw = solve_params.pop("G0_target_iw")
             alpha_iw = solve_params["alpha_iw"]
             n_alpha_iw = solve_params.pop("n_alpha_iw", 100)
+            n_iw = self.constr_params['n_iw']
             n_s = solve_params["n_s"]
 
             # The numer of terms in h_int determines the leading dimension of alpha
@@ -342,23 +344,20 @@ class Solver(SolverCore):
             # construct initial guess from alpha(tau=0)
             alpha0 = np.repeat(alpha_target_tau0, n_alpha_iw)
 
-            output = minimize(
+            self.output = minimize(
                 self.g,
                 alpha0,
                 args=(G0_target_iw, alpha_target_tau0, solve_params),
-                #method='SLSQP',
+                method='SLSQP',
             )
 
-            output_x = output.x.reshape(n_terms, 2, 2, n_s, n_alpha_iw)
-            alpha_tail = self.alpha_reshape_and_set_tail(output.x, alpha_target_tau0)
-            n_iw = alpha_tail.shape[-1]
-            alpha_tail[...,:n_iw // 2 - n_alpha_iw // 2] = output_x[...,0]
-            alpha_tail[...,n_iw // 2 + n_alpha_iw // 2:] = output_x[...,-1]
+            output_x = self.output.x.reshape(n_terms, 2, 2, n_s, n_alpha_iw)
+            alpha_tail = self.alpha_reshape_and_set_tail(self.output.x, alpha_target_tau0)
+            alpha_tail[...,:n_iw - n_alpha_iw // 2] = (output_x[...,0])[...,np.newaxis]
+            alpha_tail[...,n_iw + n_alpha_iw // 2:] = (output_x[...,-1])[...,np.newaxis]
 
             solve_params['alpha'] = np.mean(alpha_tail, axis=-1)
             solve_params['alpha_iw'] = alpha_tail
-
-            return alpha, alpha_tail
         elif alpha_mode == "use_alpha":
             assert "alpha" in solve_params, f"Need to set alpha in alpha_mode={alpha_mode}"
         else:
