@@ -282,6 +282,15 @@ namespace triqs::operators {
 
 } // namespace triqs::operators
 
+namespace triqs_ctint::moves {
+
+  enum class move_t {
+    INSERT_REMOVE,
+    DOUBLE_VERTEX_INSERT_REMOVE,
+  };
+
+} // namespace triqs_ctint::moves
+
 // Useful macros
 
 #define STR(x) #x

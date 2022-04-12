@@ -2,6 +2,8 @@
 #include "./measures.hpp"
 #include "./moves/insert.hpp"
 #include "./moves/remove.hpp"
+#include "./moves/double_vertex_insert.hpp"
+#include "./moves/double_vertex_remove.hpp"
 #include "./post_process.hpp"
 #include "./qmc_config.hpp"
 #include "./vertex_factories.hpp"
@@ -98,6 +100,10 @@ namespace triqs_ctint {
     for (auto &&num_insert : params.insertion_types) {
       mc.add_move(moves::insert{&qmc_config, vertex_factories, rng, num_insert, params.max_order}, "insert " + std::to_string(num_insert));
       mc.add_move(moves::remove{&qmc_config, vertex_factories, rng, num_insert, params.max_order}, "remove " + std::to_string(num_insert));
+    }
+    if (params.use_double_vertex_insertion) {
+      mc.add_move(moves::double_vertex_insert{&qmc_config, vertex_factories, rng, /* dummy parameter for now */ 0, params.max_order}, "double vertex insert");
+      mc.add_move(moves::double_vertex_remove{&qmc_config, vertex_factories, rng, /* dummy parameter for now */ 0, params.max_order}, "double vertex remove");
     }
 
     // Register warmup measurements

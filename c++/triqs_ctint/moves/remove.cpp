@@ -1,3 +1,4 @@
+#include "../types.hpp"
 #include "./remove.hpp"
 
 namespace triqs_ctint::moves {

@@ -86,6 +86,9 @@ namespace triqs_ctint {
     /// Types of insertions to use
     std::vector<int> insertion_types = {};
 
+    /// Use double vertex insertion
+    bool use_double_vertex_insertion = false;
+
     /// Maximum running time in seconds (-1 : no limit)
     int max_time = -1;
 
