@@ -34,6 +34,9 @@ namespace triqs_ctint {
     bool operator<(arg_t const &x) const {
       return std::tie(tau, u, vertex_label, pos, s) < std::tie(x.tau, x.u, x.vertex_label, x.pos, x.s);
     }
+
+    /// Comparison operator
+    bool operator==(arg_t const &x) const = default;
   };
 
   using c_t    = arg_t<false>;

@@ -31,7 +31,7 @@ namespace triqs_ctint {
 
       if (indices.size() > 0) {
         // Construct the factory and insert into list
-        auto l = [beta = params.beta, n_s = params.n_s, indices = std::move(indices), amplitudes = std::move(amplitudes), &rng] {
+        auto l = [beta = params.beta, n_s = params.n_s, indices, amplitudes = std::move(amplitudes), &rng] {
           int n                     = rng(indices.size());
           tau_t t                   = tau_t::get_random(rng);
           int s                     = rng(n_s);
@@ -39,7 +39,7 @@ namespace triqs_ctint {
           return vertex_t{indices[n], t, t, t, t, amplitudes[n] / n_s, prop_proba, n, s};
         };
 
-        vertex_factories.emplace_back(l);
+        vertex_factories.emplace_back(vertex_factory_t{l, indices});
       }
     } // clean temporaries
 
@@ -80,7 +80,7 @@ namespace triqs_ctint {
         }
 
       if (indices.size() > 0) {
-        auto l = [beta = params.beta, n_s = params.n_s, indices = std::move(indices), D0_tau_lst = std::move(D0_tau_lst), &rng] {
+        auto l = [beta = params.beta, n_s = params.n_s, indices, D0_tau_lst = std::move(D0_tau_lst), &rng] {
           int n             = rng(indices.size());
           tau_t t           = tau_t::get_random(rng);
           tau_t tp          = tau_t::get_random(rng);
@@ -90,7 +90,7 @@ namespace triqs_ctint {
           return vertex_t{indices[n], t, t, tp, tp, -D0_tau_lst[n](dtau) / n_s, prop_proba, true, s};
         };
 
-        vertex_factories.emplace_back(l);
+        vertex_factories.emplace_back(vertex_factory_t{l, indices});
       }
     }
 
@@ -129,7 +129,7 @@ namespace triqs_ctint {
         }
 
       if (indices.size() > 0) {
-        auto l = [beta = params.beta, indices = std::move(indices), Jperp_tau_lst = std::move(Jperp_tau_lst), &rng] {
+        auto l = [beta = params.beta, indices, Jperp_tau_lst = std::move(Jperp_tau_lst), &rng] {
           int n             = rng(indices.size());
           tau_t t           = tau_t::get_random(rng);
           tau_t tp          = tau_t::get_random(rng);
@@ -138,7 +138,7 @@ namespace triqs_ctint {
           return vertex_t{indices[n], t, t, tp, tp, Jperp_tau_lst[n](dtau) / 2.0, prop_proba}; // We add two identical terms above -> Divide by 2
         };
 
-        vertex_factories.emplace_back(l);
+        vertex_factories.emplace_back(vertex_factory_t{l, indices});
       }
     }
 

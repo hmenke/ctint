@@ -10,7 +10,11 @@
 namespace triqs_ctint {
 
   /// A vertex factory that can generate random vertices for the CTInt
-  using vertex_factory_t = std::function<vertex_t()>;
+  struct vertex_factory_t {
+    std::function<vertex_t()> l;
+    std::vector<vertex_idx_t> indices;
+    vertex_t operator()() const { return l(); }
+  };
 
   /// Function that returns a list vertex factories, one for each interaction type
   std::vector<vertex_factory_t> make_vertex_factories(params_t const &params, triqs::mc_tools::random_generator &rng,

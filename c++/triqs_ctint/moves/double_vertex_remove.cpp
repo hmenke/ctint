@@ -4,40 +4,47 @@
 namespace triqs_ctint::moves {
 
   mc_weight_t double_vertex_remove::attempt() {
-    TRIQS_ASSERT(n_removals > 0);
+    TRIQS_ASSERT(n_removals == 2);
     vpos.reserve(n_removals);
     vpos.clear();
 
-    // Don't remove if config is empty
-    if (qmc_config->perturbation_order() == 0) return 0.0;
+    // Don't remove if there are not enough vertices
+    if (qmc_config->vertex_lst_dbl.size() < n_removals) return 0.0;
 
     // Prepare remove of single vertex
-    auto single_remove = [&](int p) {
+    auto double_vertex_remove = [&](int p) {
       // Lazy remove the vertex at given position
-      auto &v = qmc_config->vertex_lst[p];
+      auto &v_lst = qmc_config->vertex_lst_dbl;
+      auto &v = v_lst[p];
+      vpos.push_back(p);
+      auto const v_dag_label = qmc_config->h_int_conj[v.vertex_label];
+
+      std::vector<size_t> v_dag_lst;
+      for (auto &&[n, w] : enumerate(v_lst)) {
+        if (n != p && w.vertex_label == v_dag_label) {
+          v_dag_lst.emplace_back(n);
+        }
+      };
+      TRIQS_ASSERT(v_dag_lst.size() > 0);
+
+      auto const v_dag_pos = v_dag_lst[rng(v_dag_lst.size())];
+      auto const v_dag = v_lst[v_dag_pos];
+      vpos.push_back(v_dag_pos);
+      
       lazy_op << v;
+      lazy_op << v_dag;
 
       // Calculate insertion proposition probability
-      double insert_proposition_proba = v.proposition_proba / vertex_factories.size();
+      double double_vertex_proba = qmc_config->h_int_conj.size() / qmc_config->h_int_non_dens.size();
+      double insert_proposition_proba = v.proposition_proba * double_vertex_proba / vertex_factories.size();
+      U_scalar_t weight               = 1. / (v.amplitude / insert_proposition_proba);
 
       // Return ratio of insertion proposition probability and vertex amplitude
-      return insert_proposition_proba / v.amplitude;
+      return std::pow(weight, n_removals) * v_dag_lst.size();
     };
 
     // Choose one of the vertices for removal
-    U_scalar_t ratio = 1;
-    for (int i = 0; i < n_removals; ++i) {
-      int const this_vpos = rng(qmc_config->perturbation_order());
-      // In case of double remove we pick up another vertex
-      if (std::find(vpos.begin(), vpos.end(), this_vpos) == vpos.end()) {
-        vpos.emplace_back(this_vpos);
-        // Lazy insert and capture the weight for the vertex
-        ratio *= single_remove(this_vpos);
-      } else {
-        lazy_op.reset();
-        return 0;
-      }
-    }
+    U_scalar_t ratio = double_vertex_remove(rng(qmc_config->vertex_lst_dbl.size()));
 
     // Execute the removal move
     g_tau_scalar_t det_ratio = lazy_op.execute_try_remove();
@@ -45,11 +52,11 @@ namespace triqs_ctint::moves {
 
     double remove_proposition_proba = 0.0;
     if(max_order == -1 || qmc_config->perturbation_order() < max_order) {
-      remove_proposition_proba = 1.0 / std::pow(qmc_config->perturbation_order(), n_removals);
+      remove_proposition_proba = 1.0 / std::pow(qmc_config->perturbation_order(), n_removals / 2);
     }
 
     // Return the overall weight
-    return mc_weight_t{det_ratio} * ratio / remove_proposition_proba;
+    return mc_weight_t{det_ratio} * ratio / remove_proposition_proba * R;
   }
 
   mc_weight_t double_vertex_remove::accept() {
@@ -62,7 +69,7 @@ namespace triqs_ctint::moves {
 
     // Remove the vertices from vertex_lst
     for (auto &&this_vpos : vpos) {
-      qmc_config->vertex_lst.erase(begin(qmc_config->vertex_lst) + this_vpos);
+      qmc_config->vertex_lst_dbl.erase(begin(qmc_config->vertex_lst_dbl) + this_vpos);
     }
 
     return 1.0; // no need for a correction of the sign

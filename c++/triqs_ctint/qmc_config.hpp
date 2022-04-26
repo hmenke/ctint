@@ -6,6 +6,8 @@
 #include <triqs/det_manip.hpp>
 #include <triqs/mc_tools.hpp>
 
+#include <unordered_map>
+
 namespace triqs_ctint {
 
   /// Type of the Monte-Carlo configuration
@@ -16,11 +18,20 @@ namespace triqs_ctint {
     /// Unordered list of all vertices currently inserted
     std::vector<vertex_t> vertex_lst;
 
+    /// Unordered list of all vertices from double vertex insertion
+    std::vector<vertex_t> vertex_lst_dbl;
+
     /// List containing the determinant for each block
     std::vector<det_t> dets;
 
+    /// Mapping of interaction terms to their Hermitian conjugates
+    std::unordered_map<int, int> h_int_conj;
+    
+    /// List of all non-density-density terms
+    std::vector<int> h_int_non_dens;
+    
     /// Current perturbation order
-    int perturbation_order() const { return vertex_lst.size(); }
+    int perturbation_order() const { return vertex_lst.size() + vertex_lst_dbl.size(); }
   };
 
 } // namespace triqs_ctint

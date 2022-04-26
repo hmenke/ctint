@@ -12,8 +12,18 @@ namespace triqs_ctint::moves {
       int n_fact       = vertex_factories.size();
       auto const &fact = vertex_factories[rng(n_fact)];
 
-      // Generate a vertex from the factory
+      // Generate a density-density vertex from the factory
       vertex_t v = fact();
+      //if (!qmc_config->h_int_non_dens.empty()) {
+      //  do {
+      //    v = fact();
+      //  } while (
+      //    std::find(qmc_config->h_int_non_dens.begin(),
+      //              qmc_config->h_int_non_dens.end(),
+      //              v.vertex_label)
+      //    != qmc_config->h_int_non_dens.end()
+      //    );
+      //}
 
       // Lazy add the vertex to the det
       lazy_op << v;
@@ -44,7 +54,7 @@ namespace triqs_ctint::moves {
     }
 
     // Return the overall weight
-    return mc_weight_t{det_ratio} * remove_proposition_proba * ratio;
+    return mc_weight_t{det_ratio} * remove_proposition_proba * ratio / R;
   }
 
   mc_weight_t insert::accept() {

@@ -32,6 +32,29 @@ namespace triqs_ctint {
     return lower_bound(d->size(), [d](int n) { return d->get_y(n); }, cdag);
   }
 
+  // find in a vector of length n, accessed by vec(i), where vec is a lambda
+  // Complexity linear.
+  // Very similar to std::find, but computes a position and takes a lambda, not iterators.
+  // Implementation adapted from cppreference.com
+  template <typename Vec, typename Value> size_t get_pos(size_t count, Vec const &vec, Value const &value) {
+    for (size_t n = 0; n < count; ++n) {
+      if (vec(n) == value) {
+        return n;
+      }
+    }
+    TRIQS_ASSERT(false && "Could not find value in vec");
+  }
+
+  // Find index of row in determinant matrix that has an element equal to c.
+  size_t get_pos_c(det_t const *d, c_t const &c) {
+    return get_pos(d->size(), [d](int n) { return d->get_x(n); }, c);
+  }
+
+  // Find index of column in determinant matrix that has an element equal to cdag.
+  size_t get_pos_cdag(det_t const *d, cdag_t const &cdag) {
+    return get_pos(d->size(), [d](int n) { return d->get_y(n); }, cdag);
+  }
+
   g_tau_scalar_t lazy_det_operation_t::one_block::execute_try_insert(det_t *d) {
 
     if (c_lst.size() != cdag_lst.size()) TRIQS_RUNTIME_ERROR << "Trying to insert unequal number of c and c_dag operators into block!";

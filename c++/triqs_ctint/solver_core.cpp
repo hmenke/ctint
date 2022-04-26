@@ -97,13 +97,14 @@ namespace triqs_ctint {
     std::sort(params.insertion_types.begin(), params.insertion_types.end());
     std::unique(params.insertion_types.begin(), params.insertion_types.end());
 
+    double const R = 0.0;
     for (auto &&num_insert : params.insertion_types) {
-      mc.add_move(moves::insert{&qmc_config, vertex_factories, rng, num_insert, params.max_order}, "insert " + std::to_string(num_insert));
-      mc.add_move(moves::remove{&qmc_config, vertex_factories, rng, num_insert, params.max_order}, "remove " + std::to_string(num_insert));
+      mc.add_move(moves::insert{&qmc_config, vertex_factories, rng, num_insert, params.max_order, 1 - R}, "insert " + std::to_string(num_insert), 1 - R);
+      mc.add_move(moves::remove{&qmc_config, vertex_factories, rng, num_insert, params.max_order, 1 - R}, "remove " + std::to_string(num_insert), 1 - R);
     }
     if (params.use_double_vertex_insertion) {
-      mc.add_move(moves::double_vertex_insert{&qmc_config, vertex_factories, rng, /* dummy parameter for now */ 0, params.max_order}, "double vertex insert");
-      mc.add_move(moves::double_vertex_remove{&qmc_config, vertex_factories, rng, /* dummy parameter for now */ 0, params.max_order}, "double vertex remove");
+      mc.add_move(moves::double_vertex_insert{&qmc_config, vertex_factories, rng, /* dummy parameter for now */ 2, params.max_order, 1 - R}, "double vertex insert", 1 - R);
+      mc.add_move(moves::double_vertex_remove{&qmc_config, vertex_factories, rng, /* dummy parameter for now */ 2, params.max_order, 1 - R}, "double vertex remove", 1 - R);
     }
 
     // Register warmup measurements

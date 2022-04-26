@@ -8,8 +8,8 @@ namespace triqs_ctint::moves {
     vpos.reserve(n_removals);
     vpos.clear();
 
-    // Don't remove if config is empty
-    if (qmc_config->perturbation_order() == 0) return 0.0;
+    // Don't remove if there are not enough vertices
+    if (qmc_config->vertex_lst.size() < n_removals) return 0.0;
 
     // Prepare remove of single vertex
     auto single_remove = [&](int p) {
@@ -27,7 +27,7 @@ namespace triqs_ctint::moves {
     // Choose one of the vertices for removal
     U_scalar_t ratio = 1;
     for (int i = 0; i < n_removals; ++i) {
-      int const this_vpos = rng(qmc_config->perturbation_order());
+      int this_vpos = rng(qmc_config->vertex_lst.size());
       // In case of double remove we pick up another vertex
       if (std::find(vpos.begin(), vpos.end(), this_vpos) == vpos.end()) {
         vpos.emplace_back(this_vpos);
@@ -49,7 +49,7 @@ namespace triqs_ctint::moves {
     }
 
     // Return the overall weight
-    return mc_weight_t{det_ratio} * ratio / remove_proposition_proba;
+    return mc_weight_t{det_ratio} * ratio / remove_proposition_proba * R;
   }
 
   mc_weight_t remove::accept() {

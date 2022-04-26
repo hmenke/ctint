@@ -24,6 +24,9 @@ namespace triqs_ctint::moves {
     /// Maximum perturbation order (<0 : unlimited)
     int max_order = -1;
 
+    /// Proposition probability
+    double R = 1.0;
+    
     /// Positions at which to remove vertices
     std::vector<int> vpos = {};
 
