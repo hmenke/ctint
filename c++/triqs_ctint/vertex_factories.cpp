@@ -83,7 +83,7 @@ namespace triqs_ctint {
         auto l = [beta = params.beta, n_s = params.n_s, indices, D0_tau_lst = std::move(D0_tau_lst), &rng] {
           int n             = rng(indices.size());
           tau_t t           = tau_t::get_random(rng);
-          tau_t tp          = tau_t::get_random(rng);
+ tau_t tp          = tau_t::get_random(rng);
           auto [sig, dtau]  = cyclic_difference(t, tp);
           int s             = rng(n_s);
           double prop_proba = 1.0 / (beta * beta * indices.size() * n_s);

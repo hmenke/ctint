@@ -14,16 +14,6 @@ namespace triqs_ctint::moves {
 
       // Generate a density-density vertex from the factory
       vertex_t v = fact();
-      if (!qmc_config->h_int_non_dens.empty()) {
-        while (
-          std::find(qmc_config->h_int_non_dens.begin(),
-                    qmc_config->h_int_non_dens.end(),
-                    v.vertex_label)
-          != qmc_config->h_int_non_dens.end()
-          ) {
-          v = fact();
-        }
-      }
 
       // Lazy add the vertex to the det
       lazy_op << v;

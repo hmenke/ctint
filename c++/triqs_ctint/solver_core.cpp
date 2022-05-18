@@ -85,7 +85,7 @@ namespace triqs_ctint {
     auto &rng = mc.get_rng();
 
     // Create Monte-Carlo configuration
-    qmc_config_t qmc_config(params, G0_shift_tau);
+    qmc_config_t qmc_config(params, rng, G0_shift_tau);
 
     // Build vertex factories
     const std::vector<vertex_factory_t> vertex_factories = make_vertex_factories(params, rng, D0_iw, Jperp_iw);

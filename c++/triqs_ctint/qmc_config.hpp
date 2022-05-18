@@ -13,22 +13,19 @@ namespace triqs_ctint {
   /// Type of the Monte-Carlo configuration
   class qmc_config_t {
     public:
-    qmc_config_t(params_t const &params, g_tau_cv_t G0_tau);
+    qmc_config_t(params_t const &params, triqs::mc_tools::random_generator &rng, g_tau_cv_t G0_tau);
 
     /// Unordered list of all vertices currently inserted
     std::vector<vertex_t> vertex_lst;
 
     /// Unordered list of all vertices from double vertex insertion
-    std::vector<vertex_t> vertex_lst_dbl;
+    std::vector<std::tuple<vertex_t, vertex_t>> vertex_lst_dbl;
 
     /// List containing the determinant for each block
     std::vector<det_t> dets;
 
-    /// Mapping of interaction terms to their Hermitian conjugates
-    std::unordered_map<int, int> h_int_conj;
-    
     /// List of all non-density-density terms
-    std::vector<int> h_int_non_dens;
+    std::function<std::tuple<vertex_t, vertex_t>()> factory_non_dens;
     
     /// Current perturbation order
     int perturbation_order() const { return vertex_lst.size() + vertex_lst_dbl.size(); }
