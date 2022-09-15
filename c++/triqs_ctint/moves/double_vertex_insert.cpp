@@ -4,7 +4,10 @@
 namespace triqs_ctint::moves {
 
   mc_weight_t double_vertex_insert::attempt() {
+    std::cout << __PRETTY_FUNCTION__ << std::endl;
     TRIQS_ASSERT(n_insertions == 2);
+
+    std::cout << "perturbation_order = " << qmc_config->perturbation_order() << std::endl;
 
     auto double_vertex_insert = [&]() {
       // Generate a non-density-density vertex
@@ -26,15 +29,18 @@ namespace triqs_ctint::moves {
     };
 
     U_scalar_t ratio = double_vertex_insert();
+    std::cout << "ratio = " << ratio << std::endl;
 
     // Execute the insertion move
     g_tau_scalar_t const det_ratio = lazy_op.execute_try_insert();
+    std::cout << "det_ratio = " << det_ratio << std::endl;
 
     // Calculate the removal proposition probability
     double remove_proposition_proba = 0.0;
     if (max_order == -1 || qmc_config->perturbation_order() < max_order) {
       remove_proposition_proba = 1.0 / qmc_config->vertex_lst_dbl.size();
     }
+    std::cout << "remove_proposition_proba = " << remove_proposition_proba << std::endl;
 
     // Return the overall weight
     return mc_weight_t{det_ratio} * remove_proposition_proba * ratio;
