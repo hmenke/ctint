@@ -28,7 +28,7 @@ namespace triqs_ctint {
     std::function<std::tuple<vertex_t, vertex_t>()> factory_non_dens;
     
     /// Current perturbation order
-    int perturbation_order() const { return vertex_lst.size() + vertex_lst_dbl.size(); }
+    int perturbation_order() const { return vertex_lst.size() + 2 * vertex_lst_dbl.size(); }
   };
 
 } // namespace triqs_ctint

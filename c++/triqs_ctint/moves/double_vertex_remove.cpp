@@ -38,11 +38,11 @@ namespace triqs_ctint::moves {
 
     double remove_proposition_proba = 0.0;
     if(max_order == -1 || qmc_config->perturbation_order() < max_order) {
-      remove_proposition_proba = 1.0 / qmc_config->perturbation_order();
+      remove_proposition_proba = 1.0 / qmc_config->vertex_lst_dbl.size();
     }
 
     // Return the overall weight
-    return mc_weight_t{det_ratio} * ratio / remove_proposition_proba * R;
+    return mc_weight_t{det_ratio} * ratio / remove_proposition_proba;
   }
 
   mc_weight_t double_vertex_remove::accept() {

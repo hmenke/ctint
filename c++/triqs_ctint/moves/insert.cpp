@@ -44,7 +44,7 @@ namespace triqs_ctint::moves {
     }
 
     // Return the overall weight
-    return mc_weight_t{det_ratio} * remove_proposition_proba * ratio / R;
+    return mc_weight_t{det_ratio} * remove_proposition_proba * ratio;
   }
 
   mc_weight_t insert::accept() {
